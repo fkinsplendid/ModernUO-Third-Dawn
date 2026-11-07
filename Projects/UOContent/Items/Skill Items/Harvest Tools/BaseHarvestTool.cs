@@ -134,7 +134,8 @@ public abstract partial class BaseHarvestTool : Item, IUsesRemaining, ICraftable
 
     public static void AddContextMenuEntries(Mobile from, Item item, ref PooledRefList<ContextMenuEntry> list, HarvestSystem system)
     {
-        if (system != Mining.System)
+        // The ore/stone mining toggle arrived with stone mining (AOS). Pre-AOS tools have no context menu.
+        if (!Core.AOS || system != Mining.System)
         {
             return;
         }
