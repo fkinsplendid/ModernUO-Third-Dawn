@@ -22,6 +22,7 @@ public partial class AdventurerBand : Item
     private const int DefaultPatrolRange = 30;
     private const int MinLegLength = 5;
     private const int MaxLegLength = 24;
+    private const int PathTries = 4;
     private const int PlayerWatchRange = 18;
     private static readonly long WaypointRefreshMs = (long)TimeSpan.FromMinutes(10).TotalMilliseconds;
 
@@ -265,10 +266,11 @@ public partial class AdventurerBand : Item
     // ---------- Patrol ----------
 
     /// <summary>
-    /// The next stop on the patrol: a spawner on this level a fair walk from <paramref name="from"/>,
-    /// not the one just visited. The marker itself when the level has none.
+    /// The next stop on the patrol: a spawner on this level a fair walk from <paramref name="walker"/>,
+    /// not the one just visited nor one it gave up on, and one the pathfinder can find a way to if
+    /// any of the few tried can be. The marker itself when the level has none.
     /// </summary>
-    public Point3D NextWaypoint(Point3D from, Point3D last)
+    public Point3D NextWaypoint(Mobile walker, Point3D last, Predicate<Point3D> avoid)
     {
         var now = Core.TickCount;
 
@@ -278,31 +280,50 @@ public partial class AdventurerBand : Item
             _waypointsFoundAt = now;
         }
 
+        var from = walker.Location;
         using var choices = PooledRefList<Point3D>.Create();
 
         foreach (var point in _waypoints)
         {
-            if (point != last && Utility.InRange(from, point, MaxLegLength) && !Utility.InRange(from, point, MinLegLength - 1))
+            if (point != last && !avoid(point) && Utility.InRange(from, point, MaxLegLength) &&
+                !Utility.InRange(from, point, MinLegLength - 1))
             {
                 choices.Add(point);
             }
         }
 
-        if (choices.Count > 0)
+        // Nothing at a good distance: any spawner but the last.
+        if (choices.Count == 0)
         {
-            return choices[Utility.Random(choices.Count)];
-        }
-
-        // Nothing at a good distance: any spawner but the last, else home.
-        foreach (var point in _waypoints)
-        {
-            if (point != last)
+            foreach (var point in _waypoints)
             {
-                choices.Add(point);
+                if (point != last && !avoid(point))
+                {
+                    choices.Add(point);
+                }
             }
         }
 
-        return choices.Count > 0 ? choices[Utility.Random(choices.Count)] : Location;
+        if (choices.Count == 0)
+        {
+            return Location;
+        }
+
+        // Dungeon tunnels wind: a stop the pathfinder can't reach would be walked at in a straight
+        // line, into the nearest dead end. Try a few at random for one with a known way.
+        var first = Utility.Random(choices.Count);
+
+        for (var i = 0; i < PathTries && i < choices.Count; i++)
+        {
+            var point = choices[(first + i) % choices.Count];
+
+            if (new MovementPath(walker, point).Success)
+            {
+                return point;
+            }
+        }
+
+        return choices[first];
     }
 
     private void FindWaypoints()

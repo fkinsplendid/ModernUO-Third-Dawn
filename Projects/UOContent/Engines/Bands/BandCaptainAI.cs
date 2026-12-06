@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server.Engines.Companions;
 using Server.Mobiles;
 
@@ -19,6 +20,11 @@ public sealed class BandCaptainAI : MeleeAI
     private const int ArrivalRange = 2;
     private const int StragglerRange = 8;
     private const int StuckTicks = 12;
+
+    // Walking without getting any closer for this long, the goal is given up, and not tried again
+    // for a while. Shuffling along a wall in a dead end moves the captain but gets him nowhere.
+    private const int NoProgressMs = 12000;
+    private const int AvoidMs = 5 * 60 * 1000;
     private const double RestHealth = 0.7;
 
     // Outmatched, read by a companion this recently, still counts.
@@ -37,6 +43,9 @@ public sealed class BandCaptainAI : MeleeAI
     private long _dwellUntil;
     private Point3D _lastLocation;
     private int _stuck;
+    private int _bestDistance;
+    private long _progressAt;
+    private readonly Dictionary<Point3D, long> _unreachable = [];
 
     private long _retreatUntil;
     private long _regroupUntil;
@@ -200,14 +209,18 @@ public sealed class BandCaptainAI : MeleeAI
 
     private void Patrol()
     {
+        var now = Core.TickCount;
+
         if (NeedsRest())
         {
+            _progressAt = now;
             Voice.OnResting();
             return;
         }
 
         if (FindStraggler() is { } straggler)
         {
+            _progressAt = now;
             Voice.OnStraggler(straggler);
             return;
         }
@@ -220,8 +233,6 @@ public sealed class BandCaptainAI : MeleeAI
             return;
         }
 
-        var now = Core.TickCount;
-
         if (!_hasGoal)
         {
             if (now - _dwellUntil < 0)
@@ -229,7 +240,7 @@ public sealed class BandCaptainAI : MeleeAI
                 return;
             }
 
-            _goal = band.NextWaypoint(Mobile.Location, _lastGoal);
+            _goal = band.NextWaypoint(Mobile, _lastGoal, IsUnreachable);
             _hasGoal = true;
             Voice.OnMoveOn();
         }
@@ -245,6 +256,8 @@ public sealed class BandCaptainAI : MeleeAI
             _leg = new PathFollower(Mobile, _goal) { Mover = DoMoveImpl };
             _legGoal = _goal;
             _stuck = 0;
+            _bestDistance = int.MaxValue;
+            _progressAt = now;
         }
 
         if (_leg.Follow(false, ArrivalRange))
@@ -253,17 +266,21 @@ public sealed class BandCaptainAI : MeleeAI
             return;
         }
 
-        // Can't get there (a ledge, a locked door, another level): pick somewhere else.
+        var distance = (int)Mobile.GetDistanceToSqrt(_goal);
+
+        if (distance < _bestDistance)
+        {
+            _bestDistance = distance;
+            _progressAt = now;
+        }
+
+        // Can't get there (a ledge, a locked door, a dead end the pathfinder can't see past):
+        // pick somewhere else, and leave this one be for a while.
         if (Mobile.Location == _lastLocation)
         {
             if (++_stuck == BlockedTicks && FindPlayerInTheWay() is { } player)
             {
                 Voice.OnBlocked(player);
-            }
-
-            if (_stuck >= StuckTicks)
-            {
-                Arrive(now);
             }
         }
         else
@@ -272,6 +289,36 @@ public sealed class BandCaptainAI : MeleeAI
         }
 
         _lastLocation = Mobile.Location;
+
+        if (_stuck >= StuckTicks || now - _progressAt >= NoProgressMs)
+        {
+            GiveUpOn(_goal, now);
+        }
+    }
+
+    private void GiveUpOn(Point3D goal, long now)
+    {
+        _unreachable[goal] = now + AvoidMs;
+
+        // Straight on to another stop: no dwelling in a dead end.
+        Arrive(now);
+        _dwellUntil = now;
+    }
+
+    private bool IsUnreachable(Point3D point)
+    {
+        if (!_unreachable.TryGetValue(point, out var until))
+        {
+            return false;
+        }
+
+        if (Core.TickCount - until < 0)
+        {
+            return true;
+        }
+
+        _unreachable.Remove(point);
+        return false;
     }
 
     /// <summary>A player standing right in front of the captain.</summary>
