@@ -41,6 +41,38 @@ public abstract partial class BaseCompanion
     private const int BandHealPotions = 2;
     private const int BandCurePotions = 1;
 
+    /// <summary>
+    /// Says a line for the band voice. Fight calls wait for the member's own cooldown; a line of a
+    /// conversation doesn't, since the conversation sets its own pace.
+    /// </summary>
+    public bool SayForBand(string line, bool respectCooldown)
+    {
+        if (line == null || Deleted || IsDeadPet || !InBand)
+        {
+            return false;
+        }
+
+        var now = Core.TickCount;
+
+        if (respectCooldown && now - _nextSpeech < 0)
+        {
+            return false;
+        }
+
+        Say(line);
+        _nextSpeech = now + UrgentSpeechDelayMs;
+        return true;
+    }
+
+    /// <summary>Back from the dead: the band will make something of it once the fighting's done.</summary>
+    private void OnBandRevived()
+    {
+        if (Employer is BandCaptain { Deleted: false } captain)
+        {
+            captain.Voice.OnMemberRevived(this);
+        }
+    }
+
     /// <summary>Called once a minute in place of the wage clock.</summary>
     private void OnBandMinute() => Loyalty = MaxLoyalty;
 

@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stage 1 built** (one band, placed by staff with `[Add AdventurerBand`). Stages 2 and 3 to come.
+Status: **stages 1 and 2 built** (one band, placed by staff with `[Add AdventurerBand`, and its voice). Stage 3 to come.
 
 ## Built on the companion system
 
@@ -69,6 +69,26 @@ Bands mostly exist to be seen and heard:
   stand in their way
 
 The companions' lines about monsters and places can be reused.
+
+### As built (stage 2)
+
+`Engines/Bands/BandVoice.cs` runs each band's talk from the captain's AI, so it costs nothing
+unless a player is near. Lines live in `BandSpeech.cs` (single lines, fight calls, insults by kind of
+foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few seconds apart).
+- **Out of a fight**, every 20-40 seconds while a player is within 18 tiles: a conversation
+  (banter or an old story) or a single remark. Route arguments when setting off, rest talk when
+  stopping to heal, "{name}! Keep up!" for stragglers, "Out of the way!" for a player blocking them.
+- **In a fight**, every 5-9 seconds: an insult at the foe, a call ("On your left!", "Stand clear!")
+  or a cheer for a bandmate, on top of the companions' own battle cries, kill remarks and calls.
+- **After a fight**: a conversation fitted to it: easy win, hard win, a notable kill (fame 10000+),
+  a retreat, grumbling about the loot, or a member back from the dead.
+- **Players** coming within 10 tiles are greeted (at most once every 10 minutes each), sometimes
+  warned of the worst thing near them ("Mind the lich to the north-east"). Ghosts get sympathy.
+- **Talking to the band**: the captain answers a player within 4 tiles, or one who names them,
+  "captain" or "band": hail, who are you, news (the band's tally since it mustered), danger, hire,
+  thanks, help, trade, farewell. Mid-fight it's "Not now, friend!".
+- Band members no longer say a hired companion's lines (wages, towns, "thank you, {owner}" after a
+  fight); `BandSpeech.ForMember` drops or replaces them.
 
 ## Stages
 

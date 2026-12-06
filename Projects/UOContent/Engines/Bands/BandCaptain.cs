@@ -19,6 +19,7 @@ public partial class BandCaptain : BaseCreature
     private AdventurerBand _band;
 
     private BaseAI _ai;
+    private BandVoice _voice;
 
     [Constructible]
     public BandCaptain() : this(null, 10)
@@ -76,6 +77,8 @@ public partial class BandCaptain : BaseCreature
     }
 
     protected override BaseAI ForcedAI => _ai ??= new BandCaptainAI(this);
+
+    public BandVoice Voice => _voice ??= new BandVoice(this);
 
     public override bool InitialInnocent => true;
     public override bool AlwaysMurderer => false;
@@ -160,10 +163,35 @@ public partial class BandCaptain : BaseCreature
     {
         if (from.Player)
         {
-            SayTo(from, "Keep it, friend. We want for nothing.");
+            SayTo(from, BandSpeech.Format(BandSpeech.Line(BandLine.GiftRefused), this, player: from.Name));
         }
 
         return false;
+    }
+
+    public override void OnMovement(Mobile m, Point3D oldLocation)
+    {
+        base.OnMovement(m, oldLocation);
+
+        if (m is PlayerMobile && Alive)
+        {
+            Voice.OnPlayerMoved(m, oldLocation);
+        }
+    }
+
+    /// <summary>Players near the captain can talk to the band; the captain answers for it.</summary>
+    public override bool HandlesOnSpeech(Mobile from) =>
+        from.Player && from.Alive && InRange(from, RangePerception) || base.HandlesOnSpeech(from);
+
+    public override void OnSpeech(SpeechEventArgs e)
+    {
+        if (!e.Handled && e.Mobile.Player && Alive && Voice.OnHeard(e.Mobile, e.Speech))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        base.OnSpeech(e);
     }
 
     public override void OnDeath(Container c)
@@ -176,6 +204,8 @@ public partial class BandCaptain : BaseCreature
     {
         _band = null;
         _ai = null;
+        _voice?.Clear();
+        _voice = null;
         base.OnAfterDelete();
     }
 }

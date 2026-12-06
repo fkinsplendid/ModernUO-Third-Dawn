@@ -1,4 +1,5 @@
 using System;
+using Server.Engines.Bands;
 using Server.Items;
 using Server.Mobiles;
 using Server.Regions;
@@ -29,7 +30,11 @@ public abstract partial class BaseCompanion
     /// </summary>
     public bool Speak(SpeechContext context, string arg = null, bool urgent = false) =>
         (!IsDeadPet || CompanionSpeech.IsGhostLine(context)) &&
-        SpeakLine(CompanionSpeech.Pick(context, Personality, Role), arg, urgent);
+        SpeakLine(PickLine(context), arg, urgent);
+
+    /// <summary>A band member's lines come through the band voice, which drops a hired companion's talk.</summary>
+    private string PickLine(SpeechContext context) =>
+        InBand ? BandSpeech.ForMember(context, Personality, Role) : CompanionSpeech.Pick(context, Personality, Role);
 
     /// <summary>Says <paramref name="line"/> under the same rules as <see cref="Speak"/>.</summary>
     private bool SpeakLine(string line, string arg, bool urgent, bool ignorePartyGap = false)

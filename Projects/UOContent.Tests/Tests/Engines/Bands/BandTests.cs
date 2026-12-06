@@ -176,13 +176,16 @@ public class BandTests : IDisposable
                 Assert.Equal(20, Taken(warrior, zombie));
                 Assert.Equal(20, Dealt(captain, zombie));
 
+                // The test host's clock can stand at zero, which reads as "never"; a read needs a time.
+                var now = Math.Max(1, Core.TickCount);
+
                 // Far weaker foes: the band's blows are weakened, theirs land in full.
-                band.Members.NoteThreatRatio(0.1, Core.TickCount);
+                band.Members.NoteThreatRatio(0.1, now);
                 Assert.Equal((int)Math.Round(20 * BandSystem.MinDamageDealtScale), Dealt(captain, zombie));
                 Assert.Equal(20, Taken(warrior, zombie));
 
                 // Far stronger foes: their blows are softened a little, the band's land in full.
-                band.Members.NoteThreatRatio(10, Core.TickCount);
+                band.Members.NoteThreatRatio(10, now);
                 Assert.Equal((int)Math.Round(20 * BandSystem.MinDamageTakenScale), Taken(warrior, zombie));
                 Assert.Equal(20, Dealt(captain, zombie));
 

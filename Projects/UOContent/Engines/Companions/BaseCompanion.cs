@@ -893,6 +893,11 @@ public abstract partial class BaseCompanion : BaseCreature
         base.OnAfterResurrect();
         Speak(SpeechContext.Revived, urgent: true);
         OnMindRevived();
+
+        if (InBand)
+        {
+            OnBandRevived();
+        }
     }
 
     public override void OnDelete()

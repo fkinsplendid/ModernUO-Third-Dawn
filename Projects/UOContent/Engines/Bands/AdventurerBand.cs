@@ -199,7 +199,7 @@ public partial class AdventurerBand : Item
 
                 if (!member.IsDeadPet)
                 {
-                    member.Say(Utility.RandomBool() ? "The captain's down! Get out, now!" : "We've lost the captain! Run!");
+                    member.Say(BandSpeech.Format(BandSpeech.Line(BandLine.CaptainDown), captain));
                 }
 
                 Timer.StartTimer(TimeSpan.FromSeconds(Utility.RandomMinMax(2, 4)), () => MakeForHome(member));

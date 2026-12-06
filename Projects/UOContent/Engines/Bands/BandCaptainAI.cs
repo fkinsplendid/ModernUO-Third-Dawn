@@ -28,7 +28,6 @@ public sealed class BandCaptainAI : MeleeAI
     private const int RetreatMs = 8000;
     private const int RegroupMs = 20000;
     private const int YieldPauseMs = 5000;
-    private const int YieldSpeechCooldownMs = 30000;
 
     private PathFollower _leg;
     private Point3D _legGoal;
@@ -41,7 +40,6 @@ public sealed class BandCaptainAI : MeleeAI
 
     private long _retreatUntil;
     private long _regroupUntil;
-    private long _nextYieldSpeech;
 
     public BandCaptainAI(BandCaptain captain) : base(captain) => Captain = captain;
 
@@ -50,6 +48,17 @@ public sealed class BandCaptainAI : MeleeAI
     private CompanionParty Party => CompanionSystem.GetParty(Captain);
 
     private bool Retreating => Core.TickCount - _retreatUntil < 0;
+
+    private BandVoice Voice => Captain.Voice;
+
+    // A player in the way after this many ticks without moving gets a word.
+    private const int BlockedTicks = 3;
+
+    public override bool Think()
+    {
+        Voice.Think();
+        return base.Think();
+    }
 
     // ---------- Out of a fight ----------
 
@@ -68,7 +77,7 @@ public sealed class BandCaptainAI : MeleeAI
     public override bool DoActionGuard() => DoActionWander();
 
     /// <summary>Rested, regrouped and all together: the band can take on something new.</summary>
-    private bool IsReady() => Core.TickCount - _regroupUntil >= 0 && !NeedsRest() && !HasStragglers();
+    private bool IsReady() => Core.TickCount - _regroupUntil >= 0 && !NeedsRest() && FindStraggler() == null;
 
     private bool TryPickFight()
     {
@@ -78,6 +87,7 @@ public sealed class BandCaptainAI : MeleeAI
         }
 
         Engage(Mobile.FocusMob);
+        Voice.OnEngage(Mobile.FocusMob);
         return true;
     }
 
@@ -168,30 +178,37 @@ public sealed class BandCaptainAI : MeleeAI
         return false;
     }
 
-    private bool HasStragglers()
+    private BaseCompanion FindStraggler()
     {
         if (Party is not { } party)
         {
-            return false;
+            return null;
         }
 
         foreach (var member in party.Members)
         {
             if (CompanionParty.IsFighting(member) && (member.Map != Mobile.Map || !Mobile.InRange(member, StragglerRange)))
             {
-                return true;
+                return member;
             }
         }
 
-        return false;
+        return null;
     }
 
     // ---------- Patrol ----------
 
     private void Patrol()
     {
-        if (NeedsRest() || HasStragglers())
+        if (NeedsRest())
         {
+            Voice.OnResting();
+            return;
+        }
+
+        if (FindStraggler() is { } straggler)
+        {
+            Voice.OnStraggler(straggler);
             return;
         }
 
@@ -214,6 +231,7 @@ public sealed class BandCaptainAI : MeleeAI
 
             _goal = band.NextWaypoint(Mobile.Location, _lastGoal);
             _hasGoal = true;
+            Voice.OnMoveOn();
         }
 
         if (Mobile.InRange(_goal, ArrivalRange))
@@ -238,7 +256,12 @@ public sealed class BandCaptainAI : MeleeAI
         // Can't get there (a ledge, a locked door, another level): pick somewhere else.
         if (Mobile.Location == _lastLocation)
         {
-            if (++_stuck >= StuckTicks)
+            if (++_stuck == BlockedTicks && FindPlayerInTheWay() is { } player)
+            {
+                Voice.OnBlocked(player);
+            }
+
+            if (_stuck >= StuckTicks)
             {
                 Arrive(now);
             }
@@ -249,6 +272,24 @@ public sealed class BandCaptainAI : MeleeAI
         }
 
         _lastLocation = Mobile.Location;
+    }
+
+    /// <summary>A player standing right in front of the captain.</summary>
+    private Mobile FindPlayerInTheWay()
+    {
+        var ahead = Mobile.Location;
+        int x = ahead.X, y = ahead.Y;
+        Movement.Movement.Offset(Mobile.Direction, ref x, ref y);
+
+        foreach (var m in Mobile.Map.GetMobilesAt<PlayerMobile>(new Point2D(x, y)))
+        {
+            if (m.Alive && !m.Hidden)
+            {
+                return m;
+            }
+        }
+
+        return null;
     }
 
     private void Arrive(long now)
@@ -302,14 +343,8 @@ public sealed class BandCaptainAI : MeleeAI
         Action = ActionType.Wander;
         _regroupUntil = Math.Max(_regroupUntil, now + YieldPauseMs);
 
-        if (now - _nextYieldSpeech >= 0)
-        {
-            _nextYieldSpeech = now + YieldSpeechCooldownMs;
-            Mobile.Say(Utility.RandomBool() ? "All yours, friend." : $"Leave the {Name(foe)}, lads. It's spoken for.");
-        }
+        Voice.OnYield(foe);
     }
-
-    private static string Name(Mobile m) => CompanionSpeech.BareName(m.Name);
 
     /// <summary>
     /// The companions read the fight as lost and the band is hurting, or the captain is close to
@@ -358,7 +393,7 @@ public sealed class BandCaptainAI : MeleeAI
         _hasGoal = false;
         _leg = null;
 
-        Mobile.Say(Utility.RandomBool() ? "Fall back! Fall back!" : "Too many of them! Back, all of you!");
+        Voice.OnRetreat();
 
         // One word is enough: the retreat is the whole party's.
         if (Party is { } party)

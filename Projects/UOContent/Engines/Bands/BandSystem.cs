@@ -86,7 +86,7 @@ public static class BandRules
     /// </summary>
     public static bool AreBandmates(Mobile a, Mobile b) => a != null && b != null && CaptainOf(a) is { } captain && captain == CaptainOf(b);
 
-    private static BandCaptain CaptainOf(Mobile m) =>
+    internal static BandCaptain CaptainOf(Mobile m) =>
         m switch
         {
             BandCaptain captain                            => captain,
