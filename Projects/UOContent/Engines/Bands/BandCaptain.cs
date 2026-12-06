@@ -179,6 +179,12 @@ public partial class BandCaptain : BaseCreature
         }
     }
 
+    /// <summary>
+    /// A band steps through its own: the members crowd the captain, and against a wall they would
+    /// otherwise box him in for good.
+    /// </summary>
+    public override bool OnMoveOver(Mobile m) => BandRules.AreBandmates(this, m) || base.OnMoveOver(m);
+
     /// <summary>Players near the captain can talk to the band; the captain answers for it.</summary>
     public override bool HandlesOnSpeech(Mobile from) =>
         from.Player && from.Alive && InRange(from, RangePerception) || base.HandlesOnSpeech(from);

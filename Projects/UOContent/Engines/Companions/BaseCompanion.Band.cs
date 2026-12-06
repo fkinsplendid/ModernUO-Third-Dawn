@@ -42,6 +42,12 @@ public abstract partial class BaseCompanion
     private const int BandCurePotions = 1;
 
     /// <summary>
+    /// A band steps through its own: the members crowd the captain, and against a wall they would
+    /// otherwise box him in for good.
+    /// </summary>
+    public override bool OnMoveOver(Mobile m) => BandRules.AreBandmates(this, m) || base.OnMoveOver(m);
+
+    /// <summary>
     /// Says a line for the band voice. Fight calls wait for the member's own cooldown; a line of a
     /// conversation doesn't, since the conversation sets its own pace.
     /// </summary>

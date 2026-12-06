@@ -243,6 +243,27 @@ public class BandVoiceTests : IDisposable
     }
 
     [Fact]
+    public void TheBand_StepsThroughItsOwn_ButNotThroughStrangers()
+    {
+        Run((band, captain) =>
+        {
+            var warrior = band.Members[CompanionRole.Warrior];
+            var stranger = new Zombie();
+
+            try
+            {
+                Assert.True(warrior.OnMoveOver(captain));
+                Assert.True(captain.OnMoveOver(warrior));
+                Assert.False(warrior.OnMoveOver(stranger));
+            }
+            finally
+            {
+                stranger.Delete();
+            }
+        });
+    }
+
+    [Fact]
     public void AHiredCompanion_KeepsItsOwnVoice()
     {
         var companion = new CompanionBard();

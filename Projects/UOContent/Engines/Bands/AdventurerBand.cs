@@ -22,7 +22,7 @@ public partial class AdventurerBand : Item
     private const int DefaultPatrolRange = 30;
     private const int MinLegLength = 5;
     private const int MaxLegLength = 24;
-    private const int PathTries = 4;
+    private const int PathTries = 8;
     private const int PlayerWatchRange = 18;
     private static readonly long WaypointRefreshMs = (long)TimeSpan.FromMinutes(10).TotalMilliseconds;
 
