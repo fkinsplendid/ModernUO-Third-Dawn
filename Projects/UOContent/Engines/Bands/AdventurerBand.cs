@@ -66,6 +66,9 @@ public partial class AdventurerBand : Item
     // The walkable tiles of this level, found afresh after a restart or a move.
     private BandLevelMap _levelMap;
 
+    /// <summary>When a great kill by this band can next make news. Forgotten on a restart.</summary>
+    internal DateTime NextKillNews { get; set; }
+
     // When each band ghost died, for those nobody has raised.
     private readonly Dictionary<BaseCompanion, long> _ghostsSince = [];
 
@@ -136,6 +139,8 @@ public partial class AdventurerBand : Item
         Recruit(captain, new CompanionWarrior());
         Recruit(captain, new CompanionCutthroat());
         Recruit(captain, new CompanionMage());
+
+        BandNews.OnSetOut(captain);
     }
 
     private void Recruit(BandCaptain captain, BaseCompanion member)
@@ -240,6 +245,7 @@ public partial class AdventurerBand : Item
 
         Captain = null;
         NextMuster = Core.Now + BandSystem.RespawnDelay;
+        BandNews.OnLost(captain);
 
         if (CompanionSystem.GetParty(captain) is { } party)
         {

@@ -53,6 +53,15 @@ public static class TownCrierNews
                 $"{what}, sworn companion of {who}, fell in {where}, {when}.",
                 "Loyal to the last."
             ],
+            NewsKind.BandSetOut => Utility.RandomBool()
+                ? [$"A band of adventurers, led by {who}, hath gone down into {where}.", "Wish them good hunting!"]
+                : [$"Hear ye! {who} and their band now hunt the depths of {where}.", "May they come back with tales, and all their limbs."],
+            NewsKind.BandLost => item.What == null || Utility.RandomBool()
+                ? [$"No word from the band that went into {where}.", $"{who} and their companions are feared lost.", "Pray for them, good people."]
+                : [$"Grim news from {where}!", $"The band of {who} fell to {what}, {when}.", "Brave souls, every one."],
+            NewsKind.BandBigKill => Utility.RandomBool()
+                ? [$"The band of {who} hath slain {what} in {where}, {when}!", "Huzzah for the bold!"]
+                : [$"Word from {where}: {what} lies dead!", $"Brought down by {who} and their band."],
             _ => null
         };
     }

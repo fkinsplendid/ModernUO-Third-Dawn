@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built**, **stage 3 begun**: Despise has a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is still to come.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise has a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
 
 ## Built on the companion system
 
@@ -122,6 +122,13 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   instrument, so no songs, in the bard's place in the party. A loud braggart: the bard's lines in the
   conversations, fight calls and trade talk were rewritten to boast instead of sing. Hired bards are
   unchanged; the guild never hires out a cut-throat.
+- **Town crier news.** Bands make the shard's town news (`BandNews.cs` into `TownNews`), so criers
+  proclaim it and townsfolk gossip about it: a band setting out ("A band of adventurers, led by
+  {captain}, hath gone down into Despise"), a band lost when its captain falls ("No word from the
+  band that went into Despise"), and a band's great kill (fame 10000+, at most once per band every
+  `bands.killNewsCooldown`, 3 hours). A fallen captain is now noticed before the game deletes him;
+  before, the band never heard, so the next band mustered at once instead of after
+  `bands.respawnDelay`, and the rest weren't sent home.
 - **A lone captain falls back.** With every member fallen, the captain picks no fights and walks
   back to the marker, defending himself on the way. At the marker the band's dead are raised as soon
   as no fight is on (elsewhere they wait `bands.ghostPatience`). A foe that is dead, gone or more

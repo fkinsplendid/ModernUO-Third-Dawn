@@ -616,6 +616,11 @@ public static class ResidentDialogues
         NewsAbout(NewsKind.ResidentKilled, "I still can't believe {what} is gone.", "Killed in the street. Here!", "They say it was {who}.", "If I ever see {who}...");
         NewsAbout(NewsKind.ResidentKilled, "Did you know {what}?", "Everyone knew {what}.", "Who'd do such a thing?", "{who}. That's who.");
 
+        NewsAbout(NewsKind.BandSetOut, "Another band's gone down into {where}. {who} leading them.", "Brave.", "Or daft. Same thing, down there.");
+        NewsAbout(NewsKind.BandLost, "No word from {who}'s band in {where}.", "They'll turn up.", "Not from {where}, they won't.");
+        NewsAbout(NewsKind.BandLost, "Heard {what} did for {who}'s band, down in {where}.", "All of them?", "All of them.");
+        NewsAbout(NewsKind.BandBigKill, "{who}'s band killed {what} in {where}, I heard.", "A whole band for one beast?", "You go and do it alone, then.");
+
         NewsAbout(NewsKind.CompanionLost, "{who} lost a hired sword in {where}. {what}, the name was.", "Dangerous work, that.", "Pays well, though.");
     }
 }

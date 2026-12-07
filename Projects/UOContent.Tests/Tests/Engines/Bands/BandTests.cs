@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Server;
 using Server.Engines.Bands;
 using Server.Engines.Companions;
+using Server.Engines.TownLife;
 using Server.Items;
 using Server.Mobiles;
 using Server.Spells;
@@ -25,6 +26,7 @@ public class BandTests : IDisposable
 
         CompanionSettings.Configure();
         BandSystem.Configure();
+        BandNews.Configure();
         Server.Spells.Initializer.Configure();
 
         NPCSpeeds.RegisterSpeed(
@@ -175,6 +177,55 @@ public class BandTests : IDisposable
                 Assert.False(member.IsDeadPet);
             }
         });
+    }
+
+    [Fact]
+    public void TheTownsHear_OfABandSettingOut_ItsGreatKills_AndItsLoss()
+    {
+        TownNews.Clear();
+
+        try
+        {
+            Run((band, captain) =>
+            {
+                Assert.Contains(TownNews.Items, n => n.Kind == NewsKind.BandSetOut && n.WhoName == captain.Name);
+
+                var ogreLord = Place(new OgreLord());
+                var zombie = Place(new Zombie());
+
+                try
+                {
+                    // A zombie is no news; an ogre lord is, but only once in a while for the same band.
+                    BandNews.OnKill(captain, zombie);
+                    BandNews.OnKill(captain, ogreLord);
+                    BandNews.OnKill(captain, ogreLord);
+
+                    Assert.Single(TownNews.Items, n => n.Kind == NewsKind.BandBigKill);
+                    Assert.Contains(TownNews.Items, n => n.Kind == NewsKind.BandBigKill && n.What == ogreLord.Name);
+
+                    // The captain falls: the band is lost, and the crier has words for it.
+                    var name = captain.Name;
+                    captain.Kill();
+
+                    // The band hears of it before the captain is gone: a new band waits its turn.
+                    Assert.Null(band.Captain);
+                    Assert.True(band.NextMuster > Core.Now + BandSystem.RespawnDelay - TimeSpan.FromMinutes(1));
+
+                    var lost = Assert.Single(TownNews.Items, n => n.Kind == NewsKind.BandLost);
+                    Assert.Equal(name, lost.WhoName);
+                    Assert.NotNull(TownCrierNews.Proclaim(lost, "Britain"));
+                }
+                finally
+                {
+                    ogreLord.Delete();
+                    zombie.Delete();
+                }
+            });
+        }
+        finally
+        {
+            TownNews.Clear();
+        }
     }
 
     [Fact]

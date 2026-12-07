@@ -1014,6 +1014,10 @@ public sealed class BandVoice
             return;
         }
 
-        BandRules.CaptainOf(dead.LastKiller)?.Voice.OnKill(dead);
+        if (BandRules.CaptainOf(dead.LastKiller) is { } captain)
+        {
+            captain.Voice.OnKill(dead);
+            BandNews.OnKill(captain, dead);
+        }
     }
 }

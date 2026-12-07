@@ -200,10 +200,14 @@ public partial class BandCaptain : BaseCreature
         base.OnSpeech(e);
     }
 
+    /// <summary>
+    /// The band hears of it first: the base death deletes an NPC, which would cut the captain from
+    /// the band before it could send the rest home, wait to muster anew, and spread the news.
+    /// </summary>
     public override void OnDeath(Container c)
     {
-        base.OnDeath(c);
         _band?.OnCaptainFell(this);
+        base.OnDeath(c);
     }
 
     public override void OnAfterDelete()

@@ -32,6 +32,15 @@ public enum NewsKind
     /// <summary>A player's hired companion fell.</summary>
     CompanionLost,
 
+    /// <summary>An adventuring band went down into a dungeon. Who is its captain.</summary>
+    BandSetOut,
+
+    /// <summary>An adventuring band was lost: its captain fell. What is the monster that did it, if known.</summary>
+    BandLost,
+
+    /// <summary>An adventuring band slew something fearsome. Who is its captain, What the monster.</summary>
+    BandBigKill,
+
     Count
 }
 

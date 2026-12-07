@@ -46,18 +46,19 @@ public static partial class BandSpeech
             return null;
         }
 
-        // A few tries is plenty: most scenes need two or three of the four.
-        for (var attempt = 0; attempt < 6; attempt++)
-        {
-            var scene = scenes.RandomElement();
+        // One at random from those that fit: random tries alone could miss the few that do.
+        SceneLine[] chosen = null;
+        var fits = 0;
 
-            if (Array.TrueForAll(scene, line => canSpeak(line.Seat)))
+        foreach (var scene in scenes)
+        {
+            if (Array.TrueForAll(scene, line => canSpeak(line.Seat)) && Utility.Random(++fits) == 0)
             {
-                return scene;
+                chosen = scene;
             }
         }
 
-        return null;
+        return chosen;
     }
 
     public static int SceneCount(SceneKind kind) => _scenes[(int)kind]?.Count ?? 0;

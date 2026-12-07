@@ -215,7 +215,13 @@ public static class ResidentSpeech
         // ResidentKilled
         ["I still can't believe {what} is gone.", "Poor {what}. Murdered, in our own streets.", "If I ever see {who}..."],
         // CompanionLost
-        ["{who} lost a hireling in {where}, I heard.", "Sad business about {who}'s companion."]
+        ["{who} lost a hireling in {where}, I heard.", "Sad business about {who}'s companion."],
+        // BandSetOut
+        ["Another band's gone down into {where}. {who} leading them, I heard.", "{who}'s band is off to {where}. Brave lot."],
+        // BandLost
+        ["No word from {who}'s band in {where}. Not a good sign.", "They say {who}'s band won't be coming back from {where}."],
+        // BandBigKill
+        ["{who}'s band killed {what} down in {where}, so they say.", "A whole band, and {what} at the end of it. In {where}!"]
     ];
 
     /// <summary>A remark about something that really happened, if anything has.</summary>
