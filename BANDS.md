@@ -110,3 +110,13 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
 - Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
   a run of them can drain potions, bandages and reagents.
+- **Level map.** The pathfinder only plans short walks, and on a wide level most spawners lie
+  further apart than that, so bands paced up and down one passage. Now each band explores its level
+  from its marker (100 tiles per captain think, while a player is near; `BandLevelMap.cs`), keeping
+  the walkable tiles as a tree. Long walks follow the tree in hops of 8 tiles, stops the band can't
+  reach are dropped, and the server log notes each band's map ("mapped its level: N tiles, M stops
+  in reach"), or warns if the marker found almost no floor.
+- **A lone captain falls back.** With every member fallen, the captain picks no fights and walks
+  back to the marker, defending himself on the way. At the marker the band's dead are raised as soon
+  as no fight is on (elsewhere they wait `bands.ghostPatience`). A foe that is dead, gone or more
+  than 16 tiles off no longer counts as a fight.

@@ -5,6 +5,7 @@ using Server.Collections;
 using Server.Engines.Companions;
 using Server.Engines.Spawners;
 using Server.Items;
+using Server.Logging;
 using Server.Mobiles;
 
 namespace Server.Engines.Bands;
@@ -24,6 +25,20 @@ public partial class AdventurerBand : Item
     private const int MaxLegLength = 24;
     private const int PathTries = 8;
     private const int LevelHeight = 20;
+
+    // Tiles of the level explored per call, a captain's think: a few milliseconds at most.
+    private const int ExploreBudget = 100;
+
+    // How near a stop or a walker must stand to a mapped tile to be on the map.
+    private const int TileReach = 3;
+
+    // Within this of the marker, the captain is back at camp.
+    private const int CampRange = 3;
+
+    // A foe further than this, or gone, no longer counts as a fight.
+    private const int FightRange = 16;
+
+    private static readonly ILogger logger = LogFactory.GetLogger(typeof(AdventurerBand));
     private const int PlayerWatchRange = 18;
     private static readonly long WaypointRefreshMs = (long)TimeSpan.FromMinutes(10).TotalMilliseconds;
 
@@ -47,6 +62,9 @@ public partial class AdventurerBand : Item
     // Patrol points: the spawners on this level, where the monsters are. Found afresh after a restart.
     private readonly List<Point3D> _waypoints = [];
     private long _waypointsFoundAt;
+
+    // The walkable tiles of this level, found afresh after a restart or a move.
+    private BandLevelMap _levelMap;
 
     // When each band ghost died, for those nobody has raised.
     private readonly Dictionary<BaseCompanion, long> _ghostsSince = [];
@@ -178,7 +196,8 @@ public partial class AdventurerBand : Item
             {
                 _ghostsSince[member] = now;
             }
-            else if (!fighting && now - since >= patience)
+            // Back at the marker, the band's camp, the dead are raised as soon as the fighting is over.
+            else if (!fighting && (now - since >= patience || _captain.InRange(Location, CampRange)))
             {
                 _ghostsSince.Remove(member);
                 member.PlaySound(0x214);
@@ -191,14 +210,14 @@ public partial class AdventurerBand : Item
     /// <summary>Anyone in the band, captain included, has a foe.</summary>
     private bool IsFighting(CompanionParty party)
     {
-        if (_captain.Combatant != null)
+        if (HasLiveFoe(_captain))
         {
             return true;
         }
 
         foreach (var member in party.Members)
         {
-            if (member is { IsDeadPet: false, Combatant: not null })
+            if (member is { IsDeadPet: false } && HasLiveFoe(member))
             {
                 return true;
             }
@@ -206,6 +225,10 @@ public partial class AdventurerBand : Item
 
         return false;
     }
+
+    // A combatant long dead or left behind lingers: only one alive and near is a fight.
+    private static bool HasLiveFoe(Mobile m) =>
+        m.Combatant is { Deleted: false, Alive: true } foe && foe.Map == m.Map && m.InRange(foe, FightRange);
 
     /// <summary>The captain is dead: the rest of the band makes for home, and a new one comes in time.</summary>
     internal void OnCaptainFell(BandCaptain captain)
@@ -319,6 +342,20 @@ public partial class AdventurerBand : Item
         var from = walker.Location;
         using var choices = PooledRefList<Point3D>.Create();
 
+        // With the level mapped, every stop has a known way to it, however far: roam the whole level.
+        if (_levelMap?.IsUseful == true)
+        {
+            foreach (var point in _waypoints)
+            {
+                if (point != last && !avoid(point) && !Utility.InRange(from, point, MinLegLength - 1))
+                {
+                    choices.Add(point);
+                }
+            }
+
+            return choices.Count > 0 ? choices[Utility.Random(choices.Count)] : Location;
+        }
+
         foreach (var point in _waypoints)
         {
             if (point != last && !avoid(point) && Utility.InRange(from, point, MaxLegLength) &&
@@ -366,14 +403,130 @@ public partial class AdventurerBand : Item
     {
         _waypoints.Clear();
 
+        var mapped = _levelMap?.IsUseful == true;
+
         foreach (var spawner in Map.GetItemsInRange<BaseSpawner>(Location, _patrolRange))
         {
             // A dungeon's levels lie over and beside each other: height tells this one from the rest.
-            if (spawner.Parent == null && Math.Abs(spawner.Z - Z) <= LevelHeight)
+            if (spawner.Parent != null || Math.Abs(spawner.Z - Z) > LevelHeight)
+            {
+                continue;
+            }
+
+            // Mapped, a stop is the walkable tile beside the spawner, and one the band can't reach is dropped.
+            if (!mapped)
             {
                 _waypoints.Add(spawner.Location);
             }
+            else if (_levelMap.TryFindTile(spawner.Location, TileReach, out var tile))
+            {
+                _waypoints.Add(tile);
+            }
         }
+    }
+
+    // ---------- Level map ----------
+
+    /// <summary>
+    /// Explores a little more of the level, if it isn't all found yet. Called as the captain thinks,
+    /// so the work is spread out and only done while a player is near enough to wake the band.
+    /// </summary>
+    internal void ExploreLevel(Mobile walker)
+    {
+        if (Map == null || Map == Map.Internal || walker.Map != Map)
+        {
+            return;
+        }
+
+        _levelMap ??= new BandLevelMap(Location, _patrolRange, LevelHeight + 5);
+
+        if (_levelMap.Complete)
+        {
+            return;
+        }
+
+        var map = Map;
+        var bc = walker as BaseCreature;
+
+        bool CanStep(Point3D from, Direction d, out int newZ)
+        {
+            int x = from.X, y = from.Y;
+            Server.Movement.Movement.Offset(d, ref x, ref y);
+
+            // Doors open, and other creatures step aside: neither changes the lie of the land.
+            // The movement check ignores creatures standing on its goal, so the goal is each step.
+            Server.Movement.MovementImpl.AlwaysIgnoreDoors = bc?.CanOpenDoors != false;
+            Server.Movement.MovementImpl.IgnoreMovableImpassables = bc?.CanMoveOverObstacles == true;
+            Server.Movement.MovementImpl.Goal = new Point3D(x, y, from.Z);
+
+            try
+            {
+                return Server.Movement.Movement.CheckMovement(walker, map, from, d, out newZ);
+            }
+            finally
+            {
+                Server.Movement.MovementImpl.AlwaysIgnoreDoors = false;
+                Server.Movement.MovementImpl.IgnoreMovableImpassables = false;
+                Server.Movement.MovementImpl.Goal = Point3D.Zero;
+            }
+        }
+
+        if (!_levelMap.Explore(CanStep, ExploreBudget))
+        {
+            return;
+        }
+
+        // Found it all: the stops are chosen again, now only those the band can reach.
+        _waypointsFoundAt = 0;
+        _waypoints.Clear();
+        FindWaypoints();
+        _waypointsFoundAt = Core.TickCount;
+
+        if (_levelMap.IsUseful)
+        {
+            logger.Information(
+                "Adventuring band at {Location} mapped its level: {Tiles} tiles, {Stops} stops in reach",
+                Location,
+                _levelMap.Tiles,
+                _waypoints.Count
+            );
+        }
+        else
+        {
+            logger.Warning(
+                "Adventuring band at {Location} found only {Tiles} walkable tiles; is the marker on the floor?",
+                Location,
+                _levelMap.Tiles
+            );
+        }
+    }
+
+    /// <summary>
+    /// The way from <paramref name="from"/> to <paramref name="to"/> across the mapped level, every
+    /// tile of it. False until the level is mapped, or if either end is off the map.
+    /// </summary>
+    public bool TryRoute(Point3D from, Point3D to, List<Point3D> route)
+    {
+        route.Clear();
+
+        return _levelMap?.IsUseful == true &&
+               _levelMap.TryFindTile(from, TileReach, out var start) &&
+               _levelMap.TryFindTile(to, TileReach, out var end) &&
+               _levelMap.TryRoute(start, end, route);
+    }
+
+    public override void OnLocationChange(Point3D oldLocation)
+    {
+        base.OnLocationChange(oldLocation);
+        _levelMap = null;
+        _waypoints.Clear();
+    }
+
+    public override void OnMapChange()
+    {
+        base.OnMapChange();
+        _levelMap = null;
+        _waypoints.Clear();
     }
 
     // ---------- Lifetime ----------

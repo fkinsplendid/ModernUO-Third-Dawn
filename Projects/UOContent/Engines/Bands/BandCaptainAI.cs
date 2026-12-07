@@ -11,7 +11,8 @@ namespace Server.Engines.Bands;
 /// A fight is picked only when the band is ready, and joined whenever anyone in the band is
 /// attacked. A foe a player is fighting is given up at once. When the companions read the fight
 /// as lost and the band is hurting, the captain calls the retreat and runs, and the band, seeing
-/// its employer flee, runs too.
+/// its employer flee, runs too. Once the level is mapped, long walks follow the map in short hops.
+/// A captain left standing alone falls back to the band's marker, where the band raises its dead.
 /// </summary>
 public sealed class BandCaptainAI : MeleeAI
 {
@@ -20,6 +21,9 @@ public sealed class BandCaptainAI : MeleeAI
     private const int ArrivalRange = 2;
     private const int StragglerRange = 8;
     private const int StuckTicks = 12;
+
+    // Tiles along the mapped route between the hops handed to the pathfinder: well within its reach.
+    private const int HopLength = 8;
 
     // Walking without getting any closer for this long, the goal is given up, and not tried again
     // for a while. Shuffling along a wall in a dead end moves the captain but gets him nowhere.
@@ -46,6 +50,9 @@ public sealed class BandCaptainAI : MeleeAI
     private int _bestDistance;
     private long _progressAt;
     private readonly Dictionary<Point3D, long> _unreachable = [];
+    private readonly List<Point3D> _route = [];
+    private int _hopIndex;
+    private bool _fallingBack;
 
     private long _retreatUntil;
     private long _regroupUntil;
@@ -65,6 +72,7 @@ public sealed class BandCaptainAI : MeleeAI
 
     public override bool Think()
     {
+        Captain.Band?.ExploreLevel(Mobile);
         Voice.Think();
         return base.Think();
     }
@@ -73,7 +81,19 @@ public sealed class BandCaptainAI : MeleeAI
 
     public override bool DoActionWander()
     {
-        if (TryJoinBandFight() || IsReady() && TryPickFight())
+        if (TryJoinBandFight())
+        {
+            return true;
+        }
+
+        if (IsAlone())
+        {
+            Mobile.Warmode = false;
+            FallBack();
+            return true;
+        }
+
+        if (IsReady() && TryPickFight())
         {
             return true;
         }
@@ -81,6 +101,75 @@ public sealed class BandCaptainAI : MeleeAI
         Mobile.Warmode = false;
         Patrol();
         return true;
+    }
+
+    /// <summary>Every member of the band has fallen: only the captain is left standing.</summary>
+    private bool IsAlone()
+    {
+        if (Party is not { } party)
+        {
+            return false;
+        }
+
+        var fallen = false;
+
+        foreach (var member in party.Members)
+        {
+            if (!CompanionParty.IsInWorld(member))
+            {
+                continue;
+            }
+
+            if (!member.IsDeadPet)
+            {
+                return false;
+            }
+
+            fallen = true;
+        }
+
+        return fallen;
+    }
+
+    /// <summary>
+    /// Alone, the captain picks no fights and makes for the band's marker, where the band raises
+    /// its dead. He still defends himself on the way.
+    /// </summary>
+    private void FallBack()
+    {
+        var band = Captain.Band;
+
+        if (band == null)
+        {
+            WalkRandomInHome(3, 2, 1);
+            return;
+        }
+
+        var now = Core.TickCount;
+
+        if (Mobile.InRange(band.Location, ArrivalRange + 1))
+        {
+            _hasGoal = false;
+            _leg = null;
+            _progressAt = now;
+            Voice.OnResting();
+            return;
+        }
+
+        if (!_fallingBack || !_hasGoal || _goal != band.Location)
+        {
+            _fallingBack = true;
+            SetGoal(band.Location);
+        }
+
+        // Even a dead end doesn't stop him: the way home is planned afresh.
+        if (WalkLeg(now) == LegResult.Stuck)
+        {
+            PlanRoute();
+            _leg = null;
+            _stuck = 0;
+            _progressAt = now;
+        }
     }
 
     public override bool DoActionGuard() => DoActionWander();
@@ -233,6 +322,14 @@ public sealed class BandCaptainAI : MeleeAI
             return;
         }
 
+        // Back on his feet with the band: the patrol starts afresh.
+        if (_fallingBack)
+        {
+            _fallingBack = false;
+            _hasGoal = false;
+            _leg = null;
+        }
+
         if (!_hasGoal)
         {
             if (now - _dwellUntil < 0)
@@ -240,21 +337,85 @@ public sealed class BandCaptainAI : MeleeAI
                 return;
             }
 
-            _goal = band.NextWaypoint(Mobile, _lastGoal, IsUnreachable);
-            _hasGoal = true;
+            SetGoal(band.NextWaypoint(Mobile, _lastGoal, IsUnreachable));
             Voice.OnMoveOn();
         }
 
-        if (Mobile.InRange(_goal, ArrivalRange))
+        switch (WalkLeg(now))
         {
-            Arrive(now);
-            return;
+            case LegResult.Arrived:
+                {
+                    Arrive(now);
+                    break;
+                }
+            // Can't get there (a ledge, a locked door, a dead end the pathfinder can't see past):
+            // pick somewhere else, and leave this one be for a while.
+            case LegResult.Stuck:
+                {
+                    GiveUpOn(_goal, now);
+                    break;
+                }
+        }
+    }
+
+    private enum LegResult
+    {
+        Walking,
+        Arrived,
+        Stuck
+    }
+
+    private void SetGoal(Point3D goal)
+    {
+        _goal = goal;
+        _hasGoal = true;
+        _leg = null;
+        PlanRoute();
+    }
+
+    /// <summary>The mapped way to the goal, if the level is mapped; otherwise the goal is walked at directly.</summary>
+    private void PlanRoute()
+    {
+        if (Captain.Band?.TryRoute(Mobile.Location, _goal, _route) != true)
+        {
+            _route.Clear();
         }
 
-        if (_leg == null || _legGoal != _goal)
+        _hopIndex = Math.Min(HopLength, _route.Count - 1);
+    }
+
+    private Point3D CurrentHop() => _route.Count > 0 ? _route[_hopIndex] : _goal;
+
+    private bool OnLastHop => _route.Count == 0 || _hopIndex >= _route.Count - 1;
+
+    private void NextHop(long now)
+    {
+        _hopIndex = Math.Min(_hopIndex + HopLength, _route.Count - 1);
+        _bestDistance = int.MaxValue;
+        _progressAt = now;
+        _stuck = 0;
+    }
+
+    /// <summary>A step along the leg to the goal, hop by hop.</summary>
+    private LegResult WalkLeg(long now)
+    {
+        if (Mobile.InRange(_goal, ArrivalRange))
         {
-            _leg = new PathFollower(Mobile, _goal) { Mover = DoMoveImpl };
-            _legGoal = _goal;
+            return LegResult.Arrived;
+        }
+
+        var hop = CurrentHop();
+
+        while (!OnLastHop && Mobile.InRange(hop, ArrivalRange))
+        {
+            NextHop(now);
+            hop = CurrentHop();
+        }
+
+        if (_leg == null || _legGoal != hop)
+        {
+            _leg = new PathFollower(Mobile, hop) { Mover = DoMoveImpl };
+            _legGoal = hop;
             _stuck = 0;
             _bestDistance = int.MaxValue;
             _progressAt = now;
@@ -262,11 +423,16 @@ public sealed class BandCaptainAI : MeleeAI
 
         if (_leg.Follow(false, ArrivalRange))
         {
-            Arrive(now);
-            return;
+            if (OnLastHop)
+            {
+                return LegResult.Arrived;
+            }
+
+            NextHop(now);
+            return LegResult.Walking;
         }
 
-        var distance = (int)Mobile.GetDistanceToSqrt(_goal);
+        var distance = (int)Mobile.GetDistanceToSqrt(hop);
 
         if (distance < _bestDistance)
         {
@@ -274,8 +440,6 @@ public sealed class BandCaptainAI : MeleeAI
             _progressAt = now;
         }
 
-        // Can't get there (a ledge, a locked door, a dead end the pathfinder can't see past):
-        // pick somewhere else, and leave this one be for a while.
         if (Mobile.Location == _lastLocation)
         {
             if (++_stuck == BlockedTicks && FindPlayerInTheWay() is { } player)
@@ -290,10 +454,7 @@ public sealed class BandCaptainAI : MeleeAI
 
         _lastLocation = Mobile.Location;
 
-        if (_stuck >= StuckTicks || now - _progressAt >= NoProgressMs)
-        {
-            GiveUpOn(_goal, now);
-        }
+        return _stuck >= StuckTicks || now - _progressAt >= NoProgressMs ? LegResult.Stuck : LegResult.Walking;
     }
 
     private void GiveUpOn(Point3D goal, long now)

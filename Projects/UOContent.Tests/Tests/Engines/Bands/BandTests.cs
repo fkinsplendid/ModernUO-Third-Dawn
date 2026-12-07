@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server;
 using Server.Engines.Bands;
 using Server.Engines.Companions;
@@ -132,6 +133,41 @@ public class BandTests : IDisposable
             {
                 pet.Delete();
                 player.Delete();
+            }
+        });
+    }
+
+    [Fact]
+    public void FallenMembers_AreRaisedOnceTheCaptainIsBackAtCamp()
+    {
+        Run((band, captain) =>
+        {
+            var members = new List<BaseCompanion>();
+
+            foreach (var member in band.Members.Members)
+            {
+                if (member != null)
+                {
+                    members.Add(member);
+                }
+            }
+
+            Assert.NotEmpty(members);
+
+            foreach (var member in members)
+            {
+                member.Kill();
+                Assert.True(member.IsDeadPet);
+            }
+
+            // The first tick notes the dead; at camp, with no fight on, the next raises them,
+            // long before the usual wait is up.
+            band.OnTick();
+            band.OnTick();
+
+            foreach (var member in members)
+            {
+                Assert.False(member.IsDeadPet);
             }
         });
     }
