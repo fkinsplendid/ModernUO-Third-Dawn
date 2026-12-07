@@ -23,6 +23,7 @@ public partial class AdventurerBand : Item
     private const int MinLegLength = 5;
     private const int MaxLegLength = 24;
     private const int PathTries = 8;
+    private const int LevelHeight = 20;
     private const int PlayerWatchRange = 18;
     private static readonly long WaypointRefreshMs = (long)TimeSpan.FromMinutes(10).TotalMilliseconds;
 
@@ -49,6 +50,9 @@ public partial class AdventurerBand : Item
 
     // When each band ghost died, for those nobody has raised.
     private readonly Dictionary<BaseCompanion, long> _ghostsSince = [];
+
+    // When the band was last seen fighting; 0 when not since the restart.
+    private long _lastFightAt;
 
     [Constructible]
     public AdventurerBand() : base(0x1F1C)
@@ -127,8 +131,9 @@ public partial class AdventurerBand : Item
     }
 
     /// <summary>
-    /// Keeps the band supplied, fight or no fight, so it never runs out of reagents, bandages or
-    /// potions. A ghost the band's own healers couldn't raise is patched up once the fighting is over.
+    /// Tops up the band's reagents, bandages and potions once it has gone a while without a fight, so
+    /// it never runs dry for good but can within a fight. A ghost the band's own healers couldn't raise
+    /// is patched up once the fighting is over.
     /// </summary>
     private void TendMembers()
     {
@@ -140,8 +145,15 @@ public partial class AdventurerBand : Item
         }
 
         var now = Core.TickCount;
-        var fighting = _captain.Combatant != null;
+        var fighting = IsFighting(party);
         var patience = (long)BandSystem.GhostPatience.TotalMilliseconds;
+
+        if (fighting)
+        {
+            _lastFightAt = now;
+        }
+
+        var calm = !fighting && (_lastFightAt == 0 || now - _lastFightAt >= (long)BandSystem.RestockCalm.TotalMilliseconds);
 
         foreach (var member in party.Members)
         {
@@ -153,7 +165,12 @@ public partial class AdventurerBand : Item
             if (!member.IsDeadPet)
             {
                 _ghostsSince.Remove(member);
-                member.RestockForBand();
+
+                if (calm)
+                {
+                    member.RestockForBand();
+                }
+
                 continue;
             }
 
@@ -169,6 +186,25 @@ public partial class AdventurerBand : Item
                 member.ResurrectPet();
             }
         }
+    }
+
+    /// <summary>Anyone in the band, captain included, has a foe.</summary>
+    private bool IsFighting(CompanionParty party)
+    {
+        if (_captain.Combatant != null)
+        {
+            return true;
+        }
+
+        foreach (var member in party.Members)
+        {
+            if (member is { IsDeadPet: false, Combatant: not null })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The captain is dead: the rest of the band makes for home, and a new one comes in time.</summary>
@@ -332,7 +368,8 @@ public partial class AdventurerBand : Item
 
         foreach (var spawner in Map.GetItemsInRange<BaseSpawner>(Location, _patrolRange))
         {
-            if (spawner.Parent == null)
+            // A dungeon's levels lie over and beside each other: height tells this one from the rest.
+            if (spawner.Parent == null && Math.Abs(spawner.Z - Z) <= LevelHeight)
             {
                 _waypoints.Add(spawner.Location);
             }

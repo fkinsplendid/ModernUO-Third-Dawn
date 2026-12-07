@@ -38,12 +38,19 @@ public static class BandSystem
     /// <summary>How long a band ghost waits, with no fight on, before the band patches them up itself.</summary>
     public static TimeSpan GhostPatience { get; private set; }
 
+    /// <summary>
+    /// How long a band must go without a fight before its supplies are topped up, so a long fight,
+    /// or one fight after another, can drain its bandages, reagents and potions.
+    /// </summary>
+    public static TimeSpan RestockCalm { get; private set; }
+
     public static void Configure()
     {
         MinDamageDealtScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageDealtScale", 0.3), 0.05, 1.0);
         MinDamageTakenScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageTakenScale", 0.8), 0.05, 1.0);
         RespawnDelay = ServerConfiguration.GetOrUpdateSetting("bands.respawnDelay", TimeSpan.FromMinutes(30));
         GhostPatience = ServerConfiguration.GetOrUpdateSetting("bands.ghostPatience", TimeSpan.FromMinutes(2));
+        RestockCalm = ServerConfiguration.GetOrUpdateSetting("bands.restockCalm", TimeSpan.FromSeconds(60));
     }
 
     public static void Initialize()
@@ -54,6 +61,26 @@ public static class BandSystem
     internal static void Register(AdventurerBand band) => _bands.Add(band);
 
     internal static void Unregister(AdventurerBand band) => _bands.Remove(band);
+
+    /// <summary>Deletes every band marker, and with it every band. Returns how many there were.</summary>
+    public static int RemoveAll()
+    {
+        using var queue = PooledRefQueue<AdventurerBand>.Create();
+
+        foreach (var band in _bands)
+        {
+            queue.Enqueue(band);
+        }
+
+        var count = queue.Count;
+
+        while (queue.Count > 0)
+        {
+            queue.Dequeue().Delete();
+        }
+
+        return count;
+    }
 
     /// <summary>Runs outside the bands' own AI, which sleeps when no player is near.</summary>
     private static void Tick()

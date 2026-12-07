@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built** (one band, placed by staff with `[Add AdventurerBand`, and its voice). Stage 3 to come.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise has a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is still to come.
 
 ## Built on the companion system
 
@@ -98,3 +98,13 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 2. **The band voice.** Banter, fight calls, insults, after-fight talk, lines for passing players.
 3. **Spread out.** A band on every dungeon level, stronger with depth; loot on death; wipe-out and a
    new band arriving later; town crier news ("No word from the band that went into Destard").
+
+### As built so far (stage 3)
+
+- `[GenBands` (Developer) places the markers listed in `Engines/Bands/BandGenerator.cs`, replacing
+  any within 10 tiles. Despise: level 1 (lizardmen) level 3; level 2 (ettins, earth elementals)
+  level 10; level 3 upper (trolls, ogres, ogre lord) level 18; level 3 lower (ettins, cyclops, acid
+  elemental) level 22.
+- A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
+- Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
+  a run of them can drain potions, bandages and reagents.
