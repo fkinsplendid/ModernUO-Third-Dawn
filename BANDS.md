@@ -46,7 +46,8 @@ their employer. They follow him in formation, guard him, heal him and fall back 
 - Blows bend towards an even fight, using the companions' own read of it (enemy strength, weighted by
   how hard they hit, over the band's). Against far weaker foes the band's blows are weakened, down to
   30% (`bands.minDamageDealtScale`), so a pushover becomes a scrap. Against far stronger foes
-  monsters' blows are only nudged down, to 80% at most (`bands.minDamageTakenScale`): realism means
+  monsters' blows can be softened (`bands.minDamageTakenScale`), but by default (1.0) they land
+  in full (at 0.8 a level-18 band beat five ogre lords unhurt). Realism means
   some fights are won and some lost, and a hopeless one is lost or run from. Between equals nothing
   changes. (A first version halved damage both ways; a level-10 band beat four ogre lords.)
 - Bands take on what they can handle, heal each other and pull back when hurt, so wipe-outs are rare.
@@ -103,8 +104,9 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 
 - `[GenBands` (Developer) places the markers listed in `Engines/Bands/BandGenerator.cs`, replacing
   any within 10 tiles. Despise: level 1 (lizardmen) level 3; level 2 (ettins, earth elementals)
-  level 10; level 3 upper (trolls, ogres, ogre lord) level 18; level 3 lower (ettins, cyclops, acid
-  elemental) level 22.
+  level 10; level 3 upper (trolls, ogres, ogre lord) level 12; level 3 lower (ettins, cyclops, acid
+  elemental) level 15. (First tried at 18 and 22: the level-18 band beat five ogre lords with no
+  one falling.)
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
 - Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
   a run of them can drain potions, bandages and reagents.

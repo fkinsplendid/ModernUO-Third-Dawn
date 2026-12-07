@@ -27,8 +27,8 @@ public static class BandSystem
     public static double MinDamageDealtScale { get; private set; }
 
     /// <summary>
-    /// The furthest monsters' blows are softened against a band facing far stronger foes. Only a
-    /// nudge: a hopeless fight is still lost, or run from.
+    /// The furthest monsters' blows are softened against a band facing far stronger foes. 1 by
+    /// default: they land in full, since even a nudge let bands beat packs of ogre lords unhurt.
     /// </summary>
     public static double MinDamageTakenScale { get; private set; }
 
@@ -47,7 +47,7 @@ public static class BandSystem
     public static void Configure()
     {
         MinDamageDealtScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageDealtScale", 0.3), 0.05, 1.0);
-        MinDamageTakenScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageTakenScale", 0.8), 0.05, 1.0);
+        MinDamageTakenScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageTakenScale", 1.0), 0.05, 1.0);
         RespawnDelay = ServerConfiguration.GetOrUpdateSetting("bands.respawnDelay", TimeSpan.FromMinutes(30));
         GhostPatience = ServerConfiguration.GetOrUpdateSetting("bands.ghostPatience", TimeSpan.FromMinutes(2));
         RestockCalm = ServerConfiguration.GetOrUpdateSetting("bands.restockCalm", TimeSpan.FromSeconds(60));

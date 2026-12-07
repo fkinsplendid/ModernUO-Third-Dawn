@@ -22,8 +22,8 @@ public static class BandGenerator
     [
         new("Despise level 1", new Point3D(5435, 589, 47), 3, 70),
         new("Despise level 2", new Point3D(5441, 680, 20), 10, 70),
-        new("Despise level 3, upper", new Point3D(5482, 791, 60), 18, 125),
-        new("Despise level 3, lower", new Point3D(5504, 939, 20), 22, 115)
+        new("Despise level 3, upper", new Point3D(5482, 791, 60), 12, 125),
+        new("Despise level 3, lower", new Point3D(5504, 939, 20), 15, 115)
     ];
 
     public static void Configure()
