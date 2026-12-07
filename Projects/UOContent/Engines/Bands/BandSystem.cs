@@ -125,6 +125,13 @@ public static class BandRules
     /// <summary>Players, and anything belonging to one. A band never raises a hand against them.</summary>
     public static bool IsOffLimits(Mobile m) => m.Player || OwnerOf(m) is { Player: true };
 
+    /// <summary>
+    /// One side is a band (a member, or a member's summon) and the other a player, their pet or their
+    /// summon. Where harm is restricted (Trammel) neither may hurt the other.
+    /// </summary>
+    public static bool IsPlayerVersusBand(Mobile a, Mobile b) =>
+        CaptainOf(a) != null && IsOffLimits(b) || CaptainOf(b) != null && IsOffLimits(a);
+
     private static Mobile OwnerOf(Mobile m) =>
         m switch
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Server.Engines.Bands;
 using Server.Engines.ConPVP;
 using Server.Engines.PartySystem;
 using Server.Factions;
@@ -209,6 +210,11 @@ namespace Server.Misc
             if ((map?.Rules & MapRules.HarmfulRestrictions) == 0)
             {
                 return true; // In felucca, anything goes
+            }
+
+            if (BandRules.IsPlayerVersusBand(from, target))
+            {
+                return false; // Adventuring bands and players, with their pets and summons, never fight
             }
 
             if (!from.Player && pmFrom?.AccessLevel != AccessLevel.Player)
