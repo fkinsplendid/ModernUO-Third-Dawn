@@ -12,7 +12,7 @@ namespace Server.Engines.Bands;
 
 /// <summary>
 /// Marks where an adventuring band works: placed by staff on a dungeon level, invisible to players.
-/// It musters a captain with a warrior, a bard and a mage, gives the captain a patrol through the
+/// It musters a captain with a warrior, a cut-throat and a mage, gives the captain a patrol through the
 /// level's spawners, patches up band ghosts nobody raised, and when the captain falls, sends the
 /// rest home and musters a fresh band later.
 /// </summary>
@@ -134,7 +134,7 @@ public partial class AdventurerBand : Item
         Captain = captain;
 
         Recruit(captain, new CompanionWarrior());
-        Recruit(captain, new CompanionBard());
+        Recruit(captain, new CompanionCutthroat());
         Recruit(captain, new CompanionMage());
     }
 

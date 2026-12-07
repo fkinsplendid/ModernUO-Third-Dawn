@@ -19,7 +19,7 @@ public class BandVoiceTests : IDisposable
     private static readonly Regex _token = new(@"\{(\w+)\}");
 
     private static readonly string[] _knownTokens =
-        ["captain", "owner", "warrior", "bard", "mage", "place", "player", "dir", "foe", "arg"];
+        ["captain", "owner", "warrior", "cutthroat", "mage", "place", "player", "dir", "foe", "arg"];
 
     public BandVoiceTests()
     {
@@ -122,7 +122,7 @@ public class BandVoiceTests : IDisposable
     {
         // The fallen member's seat is left out; every mourning scene must still be playable without
         // each member in turn, or a fall goes unremarked.
-        foreach (var fallen in new[] { BandSeat.Warrior, BandSeat.Bard, BandSeat.Mage })
+        foreach (var fallen in new[] { BandSeat.Warrior, BandSeat.Cutthroat, BandSeat.Mage })
         {
             Assert.NotNull(BandSpeech.Scene(SceneKind.Mourn, seat => seat != fallen));
         }
@@ -169,7 +169,7 @@ public class BandVoiceTests : IDisposable
     {
         Run((band, captain) =>
         {
-            var text = BandSpeech.Format("{captain}, {warrior}, {bard}, {mage}, {place}", captain);
+            var text = BandSpeech.Format("{captain}, {warrior}, {cutthroat}, {mage}, {place}", captain);
 
             Assert.Equal("Brannoc, Edda, Tamsin, Orrin, this place", text);
         });
@@ -261,6 +261,29 @@ public class BandVoiceTests : IDisposable
                 stranger.Delete();
             }
         });
+    }
+
+    [Fact]
+    public void TheCutthroat_BragsInsteadOfSinging()
+    {
+        string[] bardOnly = ["A battle hymn, then!", "Let me find the right tune for this...", "Music to their ears. Or not."];
+
+        for (var i = 0; i < 200; i++)
+        {
+            var line = BandSpeech.ForMember(SpeechContext.CombatStart, CompanionPersonality.Stoic, CompanionRole.Bard, true);
+            Assert.DoesNotContain(line, bardOnly);
+        }
+
+        // Its own lines do turn up.
+        var bragged = false;
+
+        for (var i = 0; i < 200 && !bragged; i++)
+        {
+            bragged = BandSpeech.ForMember(SpeechContext.CombatStart, CompanionPersonality.Stoic, CompanionRole.Bard, true) is
+                "Stand back, this one's mine!" or "Ha! I've fought worse in a tavern queue!" or "Watch and learn, all of you!";
+        }
+
+        Assert.True(bragged);
     }
 
     [Fact]

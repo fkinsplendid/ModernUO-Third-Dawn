@@ -639,7 +639,7 @@ public sealed class BandVoice
         seat switch
         {
             BandSeat.Warrior => Party?[CompanionRole.Warrior],
-            BandSeat.Bard    => Party?[CompanionRole.Bard],
+            BandSeat.Cutthroat => Party?[CompanionRole.Bard],
             BandSeat.Mage    => Party?[CompanionRole.Mage],
             _                => null
         };
@@ -648,7 +648,7 @@ public sealed class BandVoice
         role switch
         {
             CompanionRole.Warrior => BandSeat.Warrior,
-            CompanionRole.Bard    => BandSeat.Bard,
+            CompanionRole.Bard    => BandSeat.Cutthroat,
             _                     => BandSeat.Mage
         };
 

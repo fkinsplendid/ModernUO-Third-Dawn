@@ -1,18 +1,14 @@
-using Server.Collections;
 using Server.Logging;
 
 namespace Server.Engines.Bands;
 
 /// <summary>
-/// [GenBands places a band marker on each dungeon level in the table, replacing any already near
-/// the spot; [GenBands clear removes every band. A new band musters once no player is in sight.
+/// [GenBands removes every band, wherever it is, then places a band marker on each dungeon level in
+/// the table; [GenBands clear only removes. A new band musters once no player is in sight.
 /// </summary>
 public static class BandGenerator
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(BandGenerator));
-
-    // Markers already this near a spot are taken to be that spot's, and replaced.
-    private const int ReplaceRange = 10;
 
     private record BandSpot(string Name, Point3D Location, int Level, int PatrolRange);
 
@@ -32,7 +28,7 @@ public static class BandGenerator
     }
 
     [Usage("GenBands [clear]")]
-    [Description("Places the adventuring bands' markers in the dungeons, or with 'clear' removes every band.")]
+    [Description("Replaces every adventuring band with fresh markers in the dungeons, or with 'clear' only removes them.")]
     private static void GenBands_OnCommand(CommandEventArgs e)
     {
         var from = e.Mobile;
@@ -45,37 +41,33 @@ public static class BandGenerator
             return;
         }
 
+        // Every band goes first, moved and hand-placed ones too, so a re-run never leaves extras.
+        var replaced = BandSystem.RemoveAll();
+
         foreach (var spot in _spots)
         {
             Place(spot);
         }
 
-        from.SendMessage($"Placed {_spots.Length} band markers. Each band musters once no player is in sight of it.");
-        logger.Information("{Name} placed {Count} adventuring band markers", from.Name, _spots.Length);
+        from.SendMessage(
+            $"Removed {replaced} and placed {_spots.Length} band markers. Each band musters once no player is in sight of it."
+        );
+        logger.Information(
+            "{Name} removed {Removed} adventuring bands and placed {Count} band markers",
+            from.Name,
+            replaced,
+            _spots.Length
+        );
     }
 
     private static void Place(BandSpot spot)
     {
-        var map = Map.Trammel;
-
-        using var queue = PooledRefQueue<AdventurerBand>.Create();
-
-        foreach (var old in map.GetItemsInRange<AdventurerBand>(spot.Location, ReplaceRange))
-        {
-            queue.Enqueue(old);
-        }
-
-        while (queue.Count > 0)
-        {
-            queue.Dequeue().Delete();
-        }
-
         var band = new AdventurerBand
         {
             Level = spot.Level,
             PatrolRange = spot.PatrolRange
         };
 
-        band.MoveToWorld(spot.Location, map);
+        band.MoveToWorld(spot.Location, Map.Trammel);
     }
 }

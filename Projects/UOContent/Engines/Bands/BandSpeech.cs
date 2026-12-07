@@ -9,7 +9,7 @@ public enum BandSeat
 {
     Captain,
     Warrior,
-    Bard,
+    Cutthroat,
     Mage
 }
 
@@ -56,7 +56,7 @@ public enum BandLine
 
 /// <summary>
 /// The band voice: what a band says on its own, over and above what its companions already say.
-/// Tokens: {captain}, {warrior}, {bard}, {mage} (the members' names), {place} (where they are),
+/// Tokens: {captain}, {warrior}, {cutthroat}, {mage} (the members' names), {place} (where they are),
 /// {player} (a player spoken to), {dir} (a compass direction), {foe} (a foe's bare name),
 /// {arg} (depends on the line).
 /// </summary>
@@ -102,15 +102,46 @@ public static partial class BandSpeech
     /// What a band member says for a companion speech context: the band's own line where it has
     /// one, nothing for talk that only makes sense when hired, otherwise the companion's own.
     /// </summary>
-    public static string ForMember(SpeechContext context, CompanionPersonality personality, CompanionRole role)
+    public static string ForMember(
+        SpeechContext context, CompanionPersonality personality, CompanionRole role, bool cutthroat = false
+    )
     {
         if (_memberOverrides.TryGetValue(context, out var lines))
         {
             return lines.RandomElement();
         }
 
-        return _silentInBand.Contains(context) ? null : CompanionSpeech.Pick(context, personality, role);
+        if (_silentInBand.Contains(context))
+        {
+            return null;
+        }
+
+        // The cut-throat sits in the bard's place but brags instead of singing.
+        return cutthroat
+            ? CompanionSpeech.Pick(context, personality, _cutthroatTrade.GetValueOrDefault(context))
+            : CompanionSpeech.Pick(context, personality, role);
     }
+
+    // The cut-throat's own trade talk, in place of a bard's.
+    private static readonly Dictionary<SpeechContext, string[]> _cutthroatTrade = new()
+    {
+        [SpeechContext.IdleDungeon] =
+        [
+            "I cleared a dungeon like this single-handed once. Well, one-and-a-half handed. Long story.",
+            "Smells like the cellar under the Den where I fought nine pirates. Or was it twelve?",
+            "Dark down here. Good. I do my best work in the dark."
+        ],
+        [SpeechContext.CombatStart] =
+        [
+            "Stand back, this one's mine!",
+            "Ha! I've fought worse in a tavern queue!",
+            "Watch and learn, all of you!"
+        ],
+        [SpeechContext.Kill] = ["Did everyone see that? Somebody say they saw that.", "Another one for the tally!"],
+        [SpeechContext.BigKill] = ["The {arg}'s down! That one's mine, I'm telling everyone.", "They'll sing of this in every tavern. Mostly I'll sing it."],
+        [SpeechContext.Victory] = ["Easy. I've had harder fights over a pie.", "That's how it's done. You're welcome."],
+        [SpeechContext.Healing] = ["Hold still. I've stitched up worse in a back alley.", "There. Good as new. Better, even."]
+    };
 
     private static void Add(BandLine line, params string[] lines) => _lines[(int)line] = lines;
 
@@ -126,13 +157,13 @@ public static partial class BandSpeech
             "Steady now. Take the {arg}.",
             "That {arg} is ours. Go!",
             "On my word... now! At the {arg}!",
-            "{bard}, a tune! We've a {arg} to put down.",
+            "{cutthroat}, get round its back! We've a {arg} to put down.",
             "Here's one for the tally. Take it!"
         );
         Add(BandLine.Rest,
             "We stop here. Bind your wounds.",
             "Rest. Nobody moves till we're whole.",
-            "Catch your breath. {bard}, see to the hurt.",
+            "Catch your breath. {cutthroat}, see to the hurt.",
             "Not another step till we've patched up.",
             "Sit. Drink. Heal. In that order.",
             "We're no use bleeding. Rest a moment."
@@ -180,7 +211,7 @@ public static partial class BandSpeech
             "Quiet stretch. I don't trust it.",
             "We've cleared this hall twice this week. It keeps filling up.",
             "Stay together. Nobody wanders off.",
-            "Count your bandages, {bard}. Then count them again.",
+            "Count your bandages, {cutthroat}. Then count them again.",
             "{mage}, how are your reagents?",
             "Torches low. We'll make them last.",
             "Remember the plan: hit hard, heal fast, live long.",
@@ -256,16 +287,16 @@ public static partial class BandSpeech
             "Don't die. It's bad for morale."
         );
         Add(BandLine.AnswerWho,
-            "I'm {captain}. That's {warrior} with the blade, {bard} with the lute, and {mage}, who reads too much.",
+            "I'm {captain}. That's {warrior} with the blade, {cutthroat} with the knives and the stories, and {mage}, who reads too much.",
             "{captain}'s band. We keep {place} from overflowing.",
-            "Name's {captain}. These three are mine: {warrior}, {bard} and {mage}.",
+            "Name's {captain}. These three are mine: {warrior}, {cutthroat} and {mage}.",
             "Just a band of sellswords who'd rather be paid in glory. It hasn't worked yet."
         );
         Add(BandLine.AnswerNews,
             "We've put down {arg} of them since we came in. They keep coming.",
             "{arg} kills today, and none of us dead for good. A fair day.",
             "Not bad. {arg} beasts down, and the worst of it was a {foe}.",
-            "{arg} so far. {bard} is already making a song of it."
+            "{arg} so far. {cutthroat} claims half of them."
         );
         Add(BandLine.AnswerNewsQuiet,
             "Quiet so far. Too quiet.",
@@ -315,10 +346,10 @@ public static partial class BandSpeech
         [
             "Keep fighting, I'm on the bandages!",
             "Hold still, I'll patch you!",
-            "Louder, lads! Drown them out!",
+            "Did you see that? Did anyone see that?",
+            "I've gutted bigger than you before breakfast!",
             "Mind your footing!",
-            "One more verse and it's done!",
-            "I'm out of breath and out of rhymes!",
+            "That's another for my tally!",
             "Keep your blood on the inside!"
         ];
         _fightCalls[(int)CompanionRole.Mage] =
@@ -466,7 +497,7 @@ public static partial class BandSpeech
             .Replace("{captain}", captain.Name, StringComparison.Ordinal)
             .Replace("{owner}", captain.Name, StringComparison.Ordinal)
             .Replace("{warrior}", MemberName(party, CompanionRole.Warrior), StringComparison.Ordinal)
-            .Replace("{bard}", MemberName(party, CompanionRole.Bard), StringComparison.Ordinal)
+            .Replace("{cutthroat}", MemberName(party, CompanionRole.Bard), StringComparison.Ordinal)
             .Replace("{mage}", MemberName(party, CompanionRole.Mage), StringComparison.Ordinal)
             .Replace("{place}", CompanionSpeech.PlaceOf(captain.Region) ?? "this place", StringComparison.Ordinal)
             .Replace("{player}", player ?? "friend", StringComparison.Ordinal)

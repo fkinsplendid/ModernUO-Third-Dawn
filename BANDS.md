@@ -21,7 +21,7 @@ which can be any creature, not only a player. Each band has a **captain**, an NP
 - calls the retreat when the band is outmatched. The companions already say "Say the word and we
   fall back!"; the captain is the one who says the word.
 
-The other members (a warrior, a bard and a mage) are companions in **band mode**, with the captain as
+The other members (a warrior, a cut-throat and a mage; at first a bard) are companions in **band mode**, with the captain as
 their employer. They follow him in formation, guard him, heal him and fall back with him.
 
 ## Rules
@@ -102,8 +102,8 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 
 ### As built so far (stage 3)
 
-- `[GenBands` (Developer) places the markers listed in `Engines/Bands/BandGenerator.cs`, replacing
-  any within 10 tiles. Despise: level 1 (lizardmen) level 3; level 2 (ettins, earth elementals)
+- `[GenBands` (Developer) removes every band marker, moved or hand-placed ones included, then places
+  the markers listed in `Engines/Bands/BandGenerator.cs`. Despise: level 1 (lizardmen) level 3; level 2 (ettins, earth elementals)
   level 10; level 3 upper (trolls, ogres, ogre lord) level 12; level 3 lower (ettins, cyclops, acid
   elemental) level 15. (First tried at 18 and 22: the level-18 band beat five ogre lords with no
   one falling.)
@@ -116,6 +116,12 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   the walkable tiles as a tree. Long walks follow the tree in hops of 8 tiles, stops the band can't
   reach are dropped, and the server log notes each band's map ("mapped its level: N tiles, M stops
   in reach"), or warns if the marker found almost no floor.
+- **The cut-throat replaces the bard.** Bands kept winning every fight, ogre lords and cyclops
+  included, and a bard's provocation (turning monsters on each other) looked to be why. A band's
+  third member is now a cut-throat (`CompanionCutthroat`): a fencer in leathers with bandages and no
+  instrument, so no songs, in the bard's place in the party. A loud braggart: the bard's lines in the
+  conversations, fight calls and trade talk were rewritten to boast instead of sing. Hired bards are
+  unchanged; the guild never hires out a cut-throat.
 - **A lone captain falls back.** With every member fallen, the captain picks no fights and walks
   back to the marker, defending himself on the way. At the marker the band's dead are raised as soon
   as no fight is on (elsewhere they wait `bands.ghostPatience`). A foe that is dead, gone or more

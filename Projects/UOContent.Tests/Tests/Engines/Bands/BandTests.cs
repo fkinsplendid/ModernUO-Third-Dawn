@@ -67,7 +67,7 @@ public class BandTests : IDisposable
     }
 
     [Fact]
-    public void Muster_RaisesACaptainWithAWarriorBardAndMage()
+    public void Muster_RaisesACaptainWithAWarriorCutthroatAndMage()
     {
         Run((band, captain) =>
         {
@@ -88,6 +88,11 @@ public class BandTests : IDisposable
                 Assert.Equal(BandSystem.Team, member.Team);
                 Assert.Equal(12, member.Level);
             }
+
+            // A cut-throat in the bard's place, with no instrument, so no songs.
+            Assert.IsType<CompanionCutthroat>(party[CompanionRole.Bard]);
+            Assert.Equal("the cut-throat", party[CompanionRole.Bard].Title);
+            Assert.Null(party[CompanionRole.Bard].Backpack?.FindItemByType<BaseInstrument>());
         });
     }
 

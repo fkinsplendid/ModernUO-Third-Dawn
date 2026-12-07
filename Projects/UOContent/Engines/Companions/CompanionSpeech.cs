@@ -533,11 +533,14 @@ public static partial class CompanionSpeech
     public static bool IsGhostLine(SpeechContext context) =>
         context is SpeechContext.GhostPlea or SpeechContext.GhostAsksStaff;
 
-    public static string Pick(SpeechContext context, CompanionPersonality personality, CompanionRole role)
+    public static string Pick(SpeechContext context, CompanionPersonality personality, CompanionRole role) =>
+        Pick(context, personality, _roleLines[(int)role][(int)context]);
+
+    /// <summary>A line as <see cref="Pick(SpeechContext, CompanionPersonality, CompanionRole)"/>, with the trade lines given.</summary>
+    public static string Pick(SpeechContext context, CompanionPersonality personality, string[] trade)
     {
         var common = _common[(int)context];
         var flavour = _flavour[(int)personality][(int)context];
-        var trade = _roleLines[(int)role][(int)context];
 
         if (flavour != null && (common == null && trade == null || Utility.RandomDouble() < PersonalityChance))
         {

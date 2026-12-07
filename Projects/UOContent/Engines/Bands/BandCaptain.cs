@@ -7,7 +7,7 @@ namespace Server.Engines.Bands;
 
 /// <summary>
 /// Leads an adventuring band. To the companion code the captain is simply the employer: the band's
-/// warrior, bard and mage follow, guard, heal and fall back with them. The captain walks the patrol,
+/// warrior, cut-throat and mage follow, guard, heal and fall back with them. The captain walks the patrol,
 /// picks the fights (never one a player has started) and calls the retreat when the band is losing.
 /// Innocent, so under Trammel's rules no player can attack the band.
 /// </summary>
@@ -53,7 +53,7 @@ public partial class BandCaptain : BaseCreature
         PassiveSpeed = 0.4;
         CurrentSpeed = 0.4;
 
-        // Three followers: the band's warrior, bard and mage.
+        // Three followers: the band's warrior, cut-throat and mage.
         FollowersMax = 5;
 
         SetStr(90 + level * 2);

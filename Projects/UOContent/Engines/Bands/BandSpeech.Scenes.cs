@@ -66,7 +66,7 @@ public static partial class BandSpeech
 
     private static SceneLine C(string text) => new(BandSeat.Captain, text);
     private static SceneLine W(string text) => new(BandSeat.Warrior, text);
-    private static SceneLine B(string text) => new(BandSeat.Bard, text);
+    private static SceneLine K(string text) => new(BandSeat.Cutthroat, text);
     private static SceneLine M(string text) => new(BandSeat.Mage, text);
 
     private static void Scene(SceneKind kind, params SceneLine[] lines) => (_scenes[(int)kind] ??= []).Add(lines);
@@ -85,9 +85,9 @@ public static partial class BandSpeech
         const SceneKind k = SceneKind.Banter;
 
         Scene(k,
-            B("{warrior}, you snore like a bear with a head cold."),
-            W("At least I don't sing in my sleep."),
-            B("That was a lullaby. For your benefit.")
+            K("{warrior}, you snore like a bear with a head cold."),
+            W("At least I don't brag in my sleep. 'Seven brigands, one knife...'"),
+            K("That wasn't sleep talk. That was my memoirs.")
         );
         Scene(k,
             M("If anyone touches my reagent pouch again, they'll be a toad by morning."),
@@ -96,14 +96,14 @@ public static partial class BandSpeech
         );
         Scene(k,
             W("How many have I got now? Twelve?"),
-            B("Nine. And two of those were rats."),
-            W("Rats count."),
-            C("Nothing counts if you don't watch your flank.")
+            K("Nine. And two of those were rats. I'm on forty."),
+            W("Forty?! Since when?"),
+            C("Since never. Watch your flanks, the pair of you.")
         );
         Scene(k,
-            B("I've nearly finished the ballad of our band."),
-            M("Am I in it?"),
-            B("You're the verse where everything catches fire."),
+            K("When they tell the tale of this band, I'm the hero."),
+            M("And me?"),
+            K("You're the bit where everything catches fire."),
             M("...That's fair.")
         );
         Scene(k,
@@ -113,9 +113,9 @@ public static partial class BandSpeech
         );
         Scene(k,
             C("Who packed the bread?"),
-            B("I did."),
+            K("I did."),
             C("Then why is it all crusts?"),
-            B("...I got hungry on the stairs.")
+            K("...I got hungry on the stairs.")
         );
         Scene(k,
             M("Did you know these halls were dug long before Britain was a city?"),
@@ -123,13 +123,13 @@ public static partial class BandSpeech
             M("Philistine.")
         );
         Scene(k,
-            B("{captain}, can we stop somewhere with a fire tonight? A proper one?"),
+            K("{captain}, can we stop somewhere with a fire tonight? A proper one?"),
             C("You'll have your fire when we're out of here."),
-            B("Promises, promises.")
+            K("Promises, promises.")
         );
         Scene(k,
-            W("Swap you my boots for your cloak, {bard}."),
-            B("Your boots smell like a tannery fell in a bog."),
+            W("Swap you my boots for your cloak, {cutthroat}."),
+            K("Your boots smell like a tannery fell in a bog."),
             W("That's how you know they're broken in.")
         );
         Scene(k,
@@ -140,13 +140,13 @@ public static partial class BandSpeech
         Scene(k,
             C("Who left the torch behind at the last stairs?"),
             W("Not me."),
-            B("Not me."),
+            K("Not me."),
             M("*coughs*")
         );
         Scene(k,
-            B("Did anyone else hear that dripping? It's in time with nothing."),
-            M("It's water, {bard}. It doesn't keep time."),
-            B("Everything keeps time if you listen properly.")
+            K("That dripping. Just like the sewers under Magincia. Fought a dozen thugs down there."),
+            M("A dozen."),
+            K("Eleven. One was a big rat. In a hat.")
         );
         Scene(k,
             W("When this is done I'm buying a farm. Goats. Lots of goats."),
@@ -155,25 +155,25 @@ public static partial class BandSpeech
         );
         Scene(k,
             M("My spellbook's getting damp down here."),
-            B("Mine's getting damp too."),
+            K("Mine's getting damp too."),
             M("You don't have a spellbook."),
-            B("I meant my socks. Same principle.")
+            K("I meant my socks. Same principle.")
         );
         Scene(k,
-            B("Which of you said they knew the way?"),
+            K("Which of you said they knew the way?"),
             W("{captain} did."),
             C("I said I knew A way.")
         );
         Scene(k,
             W("Wager you a gold piece I get the next kill."),
             M("Done."),
-            B("I'll hold the bets. For a small fee.")
+            K("I'll hold the bets. For a small fee.")
         );
         Scene(k,
             C("Everyone still got all their fingers?"),
             W("Last I counted."),
-            B("I've got eleven. Is that bad?"),
-            C("Count again, {bard}.")
+            K("I've got eleven. Is that bad?"),
+            C("Count again, {cutthroat}.")
         );
     }
 
@@ -183,8 +183,8 @@ public static partial class BandSpeech
 
         Scene(k,
             W("Did I ever tell you about the ettin at Vesper?"),
-            B("Twice."),
-            W("Well, it was three heads by the end of the second telling.")
+            K("Twice. Did I tell you about the two ettins at Yew? Bare hands."),
+            W("It was one ettin, {cutthroat}. And it was asleep.")
         );
         Scene(k,
             C("First time I came down a dungeon, I lost my sword on the stairs."),
@@ -193,9 +193,9 @@ public static partial class BandSpeech
             W("Ha! Our fearless leader.")
         );
         Scene(k,
-            B("My mother sang at the court in Britain once. Lord British clapped."),
+            K("Lord British himself once asked me to guard his treasury."),
             M("Did he really?"),
-            B("Well. He was clapping. Possibly at a fly.")
+            K("Well. He asked me to step away from it. Close enough.")
         );
         Scene(k,
             M("I studied at the Lycaeum for six years."),
@@ -204,7 +204,7 @@ public static partial class BandSpeech
         );
         Scene(k,
             W("I grew up in Minoc. Miners' town."),
-            B("That explains the knuckles."),
+            K("That explains the knuckles."),
             W("And the temper. Keep talking.")
         );
         Scene(k,
@@ -214,9 +214,9 @@ public static partial class BandSpeech
             W("Tactically.")
         );
         Scene(k,
-            B("There's a song about a band that went into a dungeon and never came out."),
-            M("Lovely. Very encouraging."),
-            B("The last verse is cheerful! They became ghosts and haunted a brewery.")
+            K("I've been in deeper holes than this. Fought my way out of one with a spoon."),
+            M("A spoon."),
+            K("A sharp spoon. Very sharp. Legendary, in some taverns.")
         );
         Scene(k,
             M("I once saw a gate open onto nothing. Just grey, forever."),
@@ -225,18 +225,18 @@ public static partial class BandSpeech
         );
         Scene(k,
             W("My father said a sword's only as good as the arm swinging it."),
-            B("And your arm?"),
+            K("And your arm?"),
             W("Not as good as the sword, some days.")
         );
         Scene(k,
             C("We were five once, you know. Before you two joined."),
-            B("What happened to the others?"),
+            K("What happened to the others?"),
             C("One married. One retired. Don't ask about the third.")
         );
         Scene(k,
-            B("Have you been to Skara Brae? Pretty little island."),
-            M("I've studied there. The mages there are... particular."),
-            B("I played in the square once. Got paid in fish.")
+            K("Ever been to Buccaneer's Den? I'm famous there."),
+            M("Famous, or wanted?"),
+            K("In the Den, there's no difference.")
         );
         Scene(k,
             M("Trinsic paladins tried to recruit me once."),
@@ -260,9 +260,9 @@ public static partial class BandSpeech
             C("Left. We'll deal with the thing.")
         );
         Scene(k,
-            B("Are we lost?"),
+            K("Are we lost?"),
             C("No."),
-            B("Are we a little bit lost?"),
+            K("Are we a little bit lost?"),
             C("...No.")
         );
         Scene(k,
@@ -277,13 +277,13 @@ public static partial class BandSpeech
         );
         Scene(k,
             M("I've marked the walls as we go."),
-            B("With what?"),
+            K("With what?"),
             M("A little chalk. I'm not a barbarian.")
         );
         Scene(k,
-            B("I think we've passed this rock before."),
+            K("I think we've passed this rock before."),
             W("All the rocks look the same."),
-            B("This one looks like a frog."),
+            K("This one looks like a frog."),
             C("Then we're going the right way. Frog rock's on the route.")
         );
         Scene(k,
@@ -298,9 +298,9 @@ public static partial class BandSpeech
         const SceneKind k = SceneKind.Rest;
 
         Scene(k,
-            B("Hold still, I've nearly got it."),
+            K("Hold still, I've nearly got it."),
             W("Ow. Ow! That's not still, that's stabbing."),
-            B("It's called a needle, you great baby.")
+            K("It's called a needle, you great baby.")
         );
         Scene(k,
             M("Anyone else's ears still ringing?"),
@@ -309,12 +309,12 @@ public static partial class BandSpeech
         );
         Scene(k,
             C("Two minutes. Then we move."),
-            B("Can it be three?"),
+            K("Can it be three?"),
             C("It's two now that you've asked.")
         );
         Scene(k,
             W("Pass me a bandage."),
-            B("That's my last clean one."),
+            K("That's my last clean one."),
             W("Then pass me a dirty one, I'm not proud.")
         );
         Scene(k,
@@ -322,9 +322,9 @@ public static partial class BandSpeech
             C("Take it. We'll need you sharp.")
         );
         Scene(k,
-            B("Rest your feet. I'll play something soft."),
-            W("Nothing about death, please."),
-            B("All the good ones are about death.")
+            K("Rest your feet. Did I ever tell you how I bested six brigands?"),
+            W("It was four last time."),
+            K("It's grown. Like the brigands.")
         );
     }
 
@@ -335,9 +335,9 @@ public static partial class BandSpeech
             C("Don't get cocky. Check your kit.")
         );
         Scene(SceneKind.Won,
-            B("Not a scratch on me."),
+            K("Not a scratch on me."),
             W("Because you were hiding behind me."),
-            B("Strategically positioned behind you.")
+            K("Strategically positioned behind you.")
         );
         Scene(SceneKind.Won,
             M("Clean work, everyone."),
@@ -350,12 +350,13 @@ public static partial class BandSpeech
         Scene(SceneKind.Won,
             C("Good. Everyone whole?"),
             W("Whole."),
-            B("Whole, and humming."),
+            K("Whole, and magnificent."),
             M("Whole, if a little singed.")
         );
         Scene(SceneKind.Won,
-            B("That one's going in the song."),
-            W("Make me taller in it.")
+            K("Mark that one down as mine."),
+            W("I hit it first!"),
+            K("And I hit it best.")
         );
         Scene(SceneKind.Won,
             M("Barely needed a spell for that one."),
@@ -366,12 +367,12 @@ public static partial class BandSpeech
         Scene(SceneKind.HardWon,
             W("That... was closer than I'd like."),
             C("Closer than I'd like too. Bind up."),
-            B("I'm on it.")
+            K("I'm on it.")
         );
         Scene(SceneKind.HardWon,
-            B("I've used half my bandages on that."),
+            K("I've used half my bandages on that."),
             C("Then it was worth half your bandages. Rest."),
-            B("Easy for you to say.")
+            K("Easy for you to say.")
         );
         Scene(SceneKind.HardWon,
             M("I'm nearly out of mana. Give me a minute."),
@@ -380,7 +381,7 @@ public static partial class BandSpeech
         );
         Scene(SceneKind.HardWon,
             W("I'll feel that one in the morning."),
-            B("You'll feel it in an hour. Sit down, let me look.")
+            K("You'll feel it in an hour. Sit down, let me look.")
         );
         Scene(SceneKind.HardWon,
             C("Well fought. Everyone. That could have gone badly."),
@@ -390,7 +391,7 @@ public static partial class BandSpeech
 
         Scene(SceneKind.BigKill,
             W("A {arg}! We killed a {arg}!"),
-            B("I'll need a bigger lute for this song."),
+            K("I'm telling everyone I did that. Alone. Blindfolded."),
             C("Quiet. Its friends might be listening.")
         );
         Scene(SceneKind.BigKill,
@@ -400,11 +401,11 @@ public static partial class BandSpeech
         );
         Scene(SceneKind.BigKill,
             C("A {arg}. That's a story for the tavern."),
-            B("I'll tell it. You'll all be ten feet tall."),
+            K("I'll tell it. You'll all be ten feet tall."),
             W("Eleven.")
         );
         Scene(SceneKind.BigKill,
-            B("Did that really just happen? A {arg}?"),
+            K("Did that really just happen? A {arg}?"),
             W("Pinch me."),
             M("Happily.")
         );
@@ -412,7 +413,7 @@ public static partial class BandSpeech
         // {arg} is the one who fell. They never speak in these: the scene is about them.
         Scene(SceneKind.Mourn,
             C("{arg}, you gave us a scare."),
-            B("Don't do that again, {arg}. My nerves can't take it.")
+            K("Don't do that again, {arg}. My nerves can't take it.")
         );
         Scene(SceneKind.Mourn,
             W("Welcome back to the living, {arg}."),
@@ -423,8 +424,8 @@ public static partial class BandSpeech
             C("Give them room to breathe.")
         );
         Scene(SceneKind.Mourn,
-            B("I'll leave that part out of the song, {arg}. Nobody needs to know."),
-            W("Put it in. It was a fine death, as deaths go.")
+            K("When I tell it, {arg}, you went down fighting ten of them. Nobody needs to know."),
+            W("Tell it true. It was a fine death, as deaths go.")
         );
         Scene(SceneKind.Mourn,
             C("We nearly lost {arg} back there."),
@@ -446,9 +447,9 @@ public static partial class BandSpeech
             M("Preferably with a better plan.")
         );
         Scene(SceneKind.Retreated,
-            B("I'm not ashamed to say I ran the fastest."),
+            K("I'm not ashamed to say I ran the fastest."),
             W("You should be."),
-            B("I'm not. I'm alive.")
+            K("I'm not. I'm alive.")
         );
         Scene(SceneKind.Retreated,
             M("That was more than we could chew."),
@@ -462,7 +463,7 @@ public static partial class BandSpeech
         Scene(SceneKind.Retreated,
             W("I don't like running."),
             C("Nobody likes running. Living's the point."),
-            B("I like living. Living's grand.")
+            K("I like living. Living's grand.")
         );
 
         Scene(SceneKind.Grumble,
@@ -472,12 +473,12 @@ public static partial class BandSpeech
         );
         Scene(SceneKind.Grumble,
             M("Not a single reagent on it. What do these things eat?"),
-            B("Adventurers, mostly.")
+            K("Adventurers, mostly.")
         );
         Scene(SceneKind.Grumble,
-            B("Who's carrying the loot?"),
+            K("Who's carrying the loot?"),
             W("What loot?"),
-            B("...Exactly.")
+            K("...Exactly.")
         );
         Scene(SceneKind.Grumble,
             W("Do you think they ever carry anything useful?"),
@@ -487,7 +488,7 @@ public static partial class BandSpeech
         );
         Scene(SceneKind.Grumble,
             C("Anything worth keeping?"),
-            B("A rusty spoon."),
+            K("A rusty spoon."),
             C("Keep it. We'll need it for the soup.")
         );
     }
