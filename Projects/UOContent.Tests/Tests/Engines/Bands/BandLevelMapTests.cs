@@ -291,6 +291,39 @@ public class BandLevelMapTests
         Assert.True(found);
     }
 
+    // A floor 60 tiles long, flat for its first 30, then a stair climbing 6 a step.
+    private static int StairZ(int col) => col < 30 ? 0 : (col - 29) * 6;
+
+    private static bool CanStepStair(Point3D from, Direction d, out int newZ)
+    {
+        int x = from.X, y = from.Y;
+        Server.Movement.Movement.Offset(d, ref x, ref y);
+        int col = x - Origin.X, row = y - Origin.Y;
+        newZ = StairZ(col);
+
+        // One row wide: only east and west.
+        return row == 0 && col is >= 0 and < 60 && (d == Direction.East || d == Direction.West);
+    }
+
+    [Fact]
+    public void GetStairs_FindsTheStepWhereTheLevelClimbsAway()
+    {
+        var origin = new Point3D(Origin.X, Origin.Y, 0);
+        var map = new BandLevelMap(origin, 40, 25);
+
+        while (!map.Explore(CanStepStair, 7))
+        {
+        }
+
+        var stairs = new List<(Point3D From, Direction Direction)>();
+        map.GetStairs(stairs);
+
+        // The last stair tile the level holds is 24 up; the next, 30 up, is off it.
+        var stair = Assert.Single(stairs);
+        Assert.Equal(new Point3D(Origin.X + 33, Origin.Y, 24), stair.From);
+        Assert.Equal(Direction.East, stair.Direction);
+    }
+
     [Fact]
     public void Sweep_SkipsGoalsToAvoid()
     {

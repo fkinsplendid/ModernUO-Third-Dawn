@@ -62,6 +62,9 @@ public sealed class BandLevelMap
     private readonly byte[] _steps;
     private readonly Queue<int> _frontier = new();
 
+    // Steps off the level by height, a stair up or down past what the map holds: the tile and direction.
+    private readonly List<(int Index, int Direction)> _edges = [];
+
     // Scratch for searching the map, made on the first search. A tile is reached in this search
     // when its stamp is the current one.
     private int[] _reachedStamp;
@@ -124,8 +127,14 @@ public sealed class BandLevelMap
 
                 int x = from.X + _dx[d], y = from.Y + _dy[d];
 
-                if (!InBox(x, y) || Math.Abs(newZ - _origin.Z) > _height)
+                if (!InBox(x, y))
                 {
+                    continue;
+                }
+
+                if (Math.Abs(newZ - _origin.Z) > _height)
+                {
+                    _edges.Add((index, d));
                     continue;
                 }
 
@@ -233,6 +242,32 @@ public sealed class BandLevelMap
 
         route.Reverse();
         return true;
+    }
+
+    /// <summary>
+    /// The stairs off the level: for each patch the map leaves by, one tile at the stair's foot (or
+    /// head) and the direction of the step off.
+    /// </summary>
+    public void GetStairs(List<(Point3D From, Direction Direction)> stairs)
+    {
+        stairs.Clear();
+
+        if (_patchGoal == null)
+        {
+            return;
+        }
+
+        var seen = new HashSet<int>();
+
+        foreach (var (index, d) in _edges)
+        {
+            var p = PointOf(index);
+
+            if (seen.Add(PatchOf(p.X, p.Y)))
+            {
+                stairs.Add((p, (Direction)d));
+            }
+        }
     }
 
     // ---------- The sweep ----------

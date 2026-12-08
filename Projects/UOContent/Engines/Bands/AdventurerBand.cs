@@ -495,8 +495,12 @@ public partial class AdventurerBand : Item
     /// <summary>A way off the level: the teleporter's tile on the level, and where it leads.</summary>
     public readonly record struct BandExit(Point3D Inside, Point3D Outside, Map Map);
 
-    // The ways off this level, found with the stops.
+    // The ways off this level, found with the stops, and the stairs off it, found with the map.
     private readonly List<BandExit> _exits = [];
+    private readonly List<BandExit> _stairExits = [];
+
+    // Steps followed up (or down) a stair off the level, to somewhere out of the fight to rest.
+    private const int StairClimb = 10;
     private readonly List<Point3D> _exitRoute = [];
 
     // When the band stepped out to recover; 0 while it's inside. Forgotten on a restart.
@@ -530,6 +534,66 @@ public partial class AdventurerBand : Item
 
             _exits.Add(new BandExit(inside, teleporter.PointDest, map));
         }
+
+        // No way out: up (or down) the stairs instead, past where the level ends.
+        if (_exits.Count == 0)
+        {
+            _exits.AddRange(_stairExits);
+        }
+    }
+
+    /// <summary>
+    /// Follows each stair off the level a few steps on, away from the level's height, to a place to
+    /// rest that counts as out.
+    /// </summary>
+    private void FindStairExits(BandLevelMap.StepCheck canStep)
+    {
+        _stairExits.Clear();
+
+        var stairs = new List<(Point3D From, Direction Direction)>();
+        _levelMap.GetStairs(stairs);
+
+        foreach (var (from, direction) in stairs)
+        {
+            if (!canStep(from, direction, out var z))
+            {
+                continue;
+            }
+
+            var at = Step(from, direction, z);
+
+            for (var i = 0; i < StairClimb; i++)
+            {
+                var moved = false;
+
+                // On in the same direction if it can, else a turn either way, never back towards the level.
+                foreach (var turn in (ReadOnlySpan<int>)[0, 1, -1, 2, -2])
+                {
+                    var d = (Direction)(((int)direction + turn) & 0x7);
+
+                    if (canStep(at, d, out z) && Math.Abs(z - Z) >= Math.Abs(at.Z - Z))
+                    {
+                        at = Step(at, d, z);
+                        moved = true;
+                        break;
+                    }
+                }
+
+                if (!moved)
+                {
+                    break;
+                }
+            }
+
+            _stairExits.Add(new BandExit(from, at, Map));
+        }
+    }
+
+    private static Point3D Step(Point3D from, Direction d, int z)
+    {
+        int x = from.X, y = from.Y;
+        Server.Movement.Movement.Offset(d, ref x, ref y);
+        return new Point3D(x, y, z);
     }
 
     /// <summary>The way off the level nearest <paramref name="from"/> by the walk there. False if there's none.</summary>
@@ -708,7 +772,9 @@ public partial class AdventurerBand : Item
             return;
         }
 
-        // Found it all: the stops are chosen again, now only those the band can reach.
+        // Found it all: the stairs off it are followed, and the stops are chosen again, now only
+        // those the band can reach.
+        FindStairExits(CanStep);
         _waypointsFoundAt = 0;
         _waypoints.Clear();
         FindWaypoints();

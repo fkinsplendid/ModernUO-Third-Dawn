@@ -159,6 +159,11 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   all, they go back in the way they came and carry on. Cut off on the way, the captain runs blind
   as before. Like a player party: out, rez, heal, back in. A band found off its level for any other
   reason (a restart while it was out) is brought back to camp.
+  A level with no teleporter out (Destard's lower halls: its only way out is up the long stair and
+  through the upper halls) uses its stairs instead: mapping notes every step that leaves the
+  level's height, and the band follows each such stair ten steps on to a resting place past it.
+  Stairs count only where there's no teleporter, so the upper halls' band still leaves by the
+  entrance rather than fleeing down into the lower halls.
 - **Magic weapons.** A band marker has a weapon grade (`WeaponGrade`, saved): when the band
   musters, every weapon rolls its damage and accuracy a step either side of it, so a band of power
   carries a mix of force, power and vanquishing blades. Destard's bands are of power: dragon packs
