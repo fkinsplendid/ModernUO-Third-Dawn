@@ -163,7 +163,9 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   through the upper halls) uses its stairs instead: mapping notes every step that leaves the
   level's height, and the band follows each such stair ten steps on to a resting place past it.
   Stairs count only where there's no teleporter, so the upper halls' band still leaves by the
-  entrance rather than fleeing down into the lower halls.
+  entrance rather than fleeing down into the lower halls. A stair that comes up within 20 tiles of
+  a teleporter out leads on through it, so Destard's lower band leaves the dungeon too, rather than
+  resting in the entrance hall where dragons wander. Coming back, it walks down the stair it fled up.
 - **Magic weapons.** A band marker has a weapon grade (`WeaponGrade`, saved): when the band
   musters, every weapon rolls its damage and accuracy a step either side of it, so a band of power
   carries a mix of force, power and vanquishing blades. Destard's bands are of power: dragon packs

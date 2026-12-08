@@ -545,8 +545,52 @@ public partial class AdventurerBand : Item
 
         if (_exitsAreStairs)
         {
-            _exits.AddRange(_stairExits);
+            foreach (var stair in _stairExits)
+            {
+                _exits.Add(ThroughNearbyExit(stair));
+            }
         }
+    }
+
+    // How near the head of a stair a teleporter out must be for a fleeing band to carry on through it.
+    private const int StairToExitRange = 20;
+
+    /// <summary>
+    /// A stair that comes up near a teleporter out leads on through it: the band doesn't stop to rest
+    /// where the monsters can still wander by.
+    /// </summary>
+    private BandExit ThroughNearbyExit(BandExit stair)
+    {
+        Teleporter nearest = null;
+        var best = int.MaxValue;
+
+        foreach (var teleporter in Map.GetItemsInRange<Teleporter>(stair.Outside, StairToExitRange))
+        {
+            if (teleporter.GetType() != typeof(Teleporter) || !teleporter.Active || teleporter.PointDest == Point3D.Zero ||
+                Math.Abs(teleporter.Z - stair.Outside.Z) > 16)
+            {
+                continue;
+            }
+
+            var map = teleporter.MapDest ?? Map;
+
+            // Back onto this level, or into the same stretch of floor, is no way out.
+            if (map == Map && (_levelMap.TryFindTile(teleporter.PointDest, 2, out _) ||
+                               Utility.InRange(teleporter.PointDest, stair.Outside, StairToExitRange * 2)))
+            {
+                continue;
+            }
+
+            var distance = (int)stair.Outside.GetDistanceToSqrt(teleporter.Location);
+
+            if (distance < best)
+            {
+                best = distance;
+                nearest = teleporter;
+            }
+        }
+
+        return nearest == null ? stair : stair with { Outside = nearest.PointDest, Map = nearest.MapDest ?? Map };
     }
 
     /// <summary>
