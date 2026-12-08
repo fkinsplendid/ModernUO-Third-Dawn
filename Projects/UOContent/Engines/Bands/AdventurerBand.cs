@@ -553,7 +553,7 @@ public partial class AdventurerBand : Item
     }
 
     // How near the head of a stair a teleporter out must be for a fleeing band to carry on through it.
-    private const int StairToExitRange = 20;
+    private const int StairToExitRange = 45;
 
     /// <summary>
     /// A stair that comes up near a teleporter out leads on through it: the band doesn't stop to rest
