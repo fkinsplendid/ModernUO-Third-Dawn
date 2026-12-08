@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous and Shame have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous, Shame, Deceit and Wrong have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
 
 ## Built on the companion system
 
@@ -113,7 +113,15 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   level 2 (air and dull copper elementals) 10; level 3 (fire and poison elementals, evil mages) 16;
   level 4 (blood and acid elementals, evil mage lords) 18. (First tried at 13 and 15: overrun by packs of casters that hit like ogre lords.)
   Levels were found with an offline walk survey of the map files, which agreed with Despise's known
-  levels: Covetous is all one floor height, its levels cut off by rock.
+  levels: Covetous is all one floor height, its levels cut off by rock. Shame 3 and 4 went up to
+  16 and 18: packs of casters that hit like ogre lords overran 13 and 15.
+- Deceit: level 1 (skeletons, zombies, mummies) 6; level 2 (wraiths, bone knights, bone magi) 9;
+  level 3 (liches, poison elementals) 14; level 4 (liches, a lich lord, silver serpents) 16. Level
+  1 runs from a pit 50 below up to the main floor, so its marker stands halfway down the ramp: a
+  mapped level takes in spawners as far above and below the marker as the map reaches (25), not
+  only the 20 used before mapping.
+- Wrong is a Juka stronghold on this shard: packs of 5 to 9 Juka lords, mages and warriors, and
+  golems. West halls 16, east halls 17.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
 - Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
   a run of them can drain potions, bandages and reagents.

@@ -32,7 +32,18 @@ public static class BandGenerator
         new("Shame level 1", new Point3D(5477, 67, 20), 8, 95),
         new("Shame level 2", new Point3D(5568, 36, 0), 10, 85),
         new("Shame level 3", new Point3D(5477, 183, 0), 16, 140),
-        new("Shame level 4", new Point3D(5760, 99, 0), 18, 120)
+        new("Shame level 4", new Point3D(5760, 99, 0), 18, 120),
+
+        // Deceit's first level runs from a pit 50 below up to the main floor: its marker stands
+        // halfway down the ramp, so the band's map takes in both.
+        new("Deceit level 1", new Point3D(5170, 536, -25), 6, 90),
+        new("Deceit level 2", new Point3D(5318, 578, 0), 9, 50),
+        new("Deceit level 3", new Point3D(5192, 695, 0), 14, 55),
+        new("Deceit level 4", new Point3D(5320, 708, 0), 16, 55),
+
+        // On this shard Wrong is a Juka stronghold: packs of Juka lords, mages and warriors, and golems.
+        new("Wrong, west halls", new Point3D(5690, 534, 0), 16, 45),
+        new("Wrong, east halls", new Point3D(5828, 530, 0), 17, 65)
     ];
 
     public static void Configure()

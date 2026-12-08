@@ -26,6 +26,10 @@ public partial class AdventurerBand : Item
     private const int PathTries = 8;
     private const int LevelHeight = 20;
 
+    // How far above and below the marker the level map reaches. A level on many heights, ramps down
+    // into a pit, is covered by a marker halfway between.
+    private const int MapHeight = LevelHeight + 5;
+
     // Tiles of the level explored per call, a captain's think: a few milliseconds at most.
     private const int ExploreBudget = 100;
 
@@ -424,10 +428,13 @@ public partial class AdventurerBand : Item
 
         var mapped = _levelMap?.IsUseful == true;
 
+        // Mapped, the map tells this level from the rest, and reaches as high and low as it goes.
+        var height = mapped ? MapHeight : LevelHeight;
+
         foreach (var spawner in Map.GetItemsInRange<BaseSpawner>(Location, _patrolRange))
         {
             // A dungeon's levels lie over and beside each other: height tells this one from the rest.
-            if (spawner.Parent != null || Math.Abs(spawner.Z - Z) > LevelHeight)
+            if (spawner.Parent != null || Math.Abs(spawner.Z - Z) > height)
             {
                 continue;
             }
@@ -462,7 +469,7 @@ public partial class AdventurerBand : Item
             return;
         }
 
-        _levelMap ??= new BandLevelMap(Location, _patrolRange, LevelHeight + 5);
+        _levelMap ??= new BandLevelMap(Location, _patrolRange, MapHeight);
 
         if (_levelMap.Complete)
         {
