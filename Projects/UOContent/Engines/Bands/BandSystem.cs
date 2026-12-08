@@ -44,6 +44,12 @@ public static class BandSystem
     /// </summary>
     public static TimeSpan RestockCalm { get; private set; }
 
+    /// <summary>
+    /// How long a band that fled out through an exit stays out, raising its dead and binding its
+    /// wounds, before it goes back in.
+    /// </summary>
+    public static TimeSpan EscapeRest { get; private set; }
+
     public static void Configure()
     {
         MinDamageDealtScale = Math.Clamp(ServerConfiguration.GetOrUpdateSetting("bands.minDamageDealtScale", 0.3), 0.05, 1.0);
@@ -51,6 +57,7 @@ public static class BandSystem
         RespawnDelay = ServerConfiguration.GetOrUpdateSetting("bands.respawnDelay", TimeSpan.FromMinutes(30));
         GhostPatience = ServerConfiguration.GetOrUpdateSetting("bands.ghostPatience", TimeSpan.FromMinutes(2));
         RestockCalm = ServerConfiguration.GetOrUpdateSetting("bands.restockCalm", TimeSpan.FromSeconds(60));
+        EscapeRest = ServerConfiguration.GetOrUpdateSetting("bands.escapeRest", TimeSpan.FromMinutes(2));
     }
 
     public static void Initialize()

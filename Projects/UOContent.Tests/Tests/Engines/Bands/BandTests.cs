@@ -374,6 +374,48 @@ public class BandTests : IDisposable
     }
 
     [Fact]
+    public void ABandThatFled_PatchesUpOutside_AndGoesBackIn()
+    {
+        Run((band, captain) =>
+        {
+            var warrior = band.Members[CompanionRole.Warrior];
+            var mage = band.Members[CompanionRole.Mage];
+            var inside = new Point3D(Origin.X + 5, Origin.Y, Origin.Z);
+            var outside = new Point3D(Origin.X + 40, Origin.Y + 40, Origin.Z);
+
+            // A hard fight: the mage fell, the captain is badly hurt.
+            mage.Kill();
+            captain.Hits = captain.HitsMax / 4;
+            Assert.True(mage.IsDeadPet);
+
+            var start = Core.TickCount;
+            band.StepOut(new AdventurerBand.BandExit(inside, outside, Map.Felucca));
+
+            // All of them out, the ghost too.
+            Assert.True(band.IsOutside);
+            Assert.Equal(outside, captain.Location);
+            Assert.Equal(outside, warrior.Location);
+            Assert.Equal(outside, mage.Location);
+
+            // A breather first: nobody raised yet.
+            band.TendOutside(start + 1000);
+            Assert.True(mage.IsDeadPet);
+
+            // Then the dead raised and the wounds bound.
+            band.TendOutside(start + 25000);
+            Assert.False(mage.IsDeadPet);
+            Assert.Equal(captain.HitsMax, captain.Hits);
+            Assert.True(band.IsOutside);
+
+            // And back in, by the way they came.
+            band.TendOutside(start + 25000 + (long)BandSystem.EscapeRest.TotalMilliseconds);
+            Assert.False(band.IsOutside);
+            Assert.Equal(inside, captain.Location);
+            Assert.Equal(inside, mage.Location);
+        });
+    }
+
+    [Fact]
     public void BandKit_NeverWears()
     {
         Run((band, captain) =>

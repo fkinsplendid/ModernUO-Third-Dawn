@@ -127,6 +127,17 @@ public partial class AdventurerBand : Item
             return;
         }
 
+        if (IsOutside)
+        {
+            TendOutside(Core.TickCount);
+        }
+        else if (_captain.Map != Map || !_captain.InRange(Location, _patrolRange + StrayRange))
+        {
+            // Off the level and not resting outside: a restart while the band was out, or worse.
+            // Back to camp with them.
+            MoveBand(Location, Map);
+        }
+
         TendMembers();
     }
 
@@ -469,6 +480,180 @@ public partial class AdventurerBand : Item
         if (mapped)
         {
             _levelMap.SetStops(_waypoints);
+            FindExits();
+        }
+    }
+
+    // ---------- Escape ----------
+
+    // How far past its patrol the captain may be before he's taken to be lost off the level.
+    private const int StrayRange = 20;
+
+    // Outside, the band catches its breath this long before the dead are raised and the wounds bound.
+    private const int PatchUpMs = 20000;
+
+    /// <summary>A way off the level: the teleporter's tile on the level, and where it leads.</summary>
+    public readonly record struct BandExit(Point3D Inside, Point3D Outside, Map Map);
+
+    // The ways off this level, found with the stops.
+    private readonly List<BandExit> _exits = [];
+    private readonly List<Point3D> _exitRoute = [];
+
+    // When the band stepped out to recover; 0 while it's inside. Forgotten on a restart.
+    private long _outsideSince;
+    private BandExit _cameOutBy;
+    private bool _patchedUp;
+
+    /// <summary>Out through an exit, recovering before going back in.</summary>
+    public bool IsOutside => _outsideSince != 0;
+
+    private void FindExits()
+    {
+        _exits.Clear();
+
+        foreach (var teleporter in Map.GetItemsInRange<Teleporter>(Location, _patrolRange))
+        {
+            // Plain teleporters only: the others ask for a word, a skill or a key.
+            if (teleporter.GetType() != typeof(Teleporter) || !teleporter.Active || teleporter.PointDest == Point3D.Zero ||
+                !_levelMap.TryFindTile(teleporter.Location, 1, out var inside))
+            {
+                continue;
+            }
+
+            var map = teleporter.MapDest ?? Map;
+
+            // One that leads elsewhere on this level is no way out.
+            if (map == Map && _levelMap.TryFindTile(teleporter.PointDest, 2, out _))
+            {
+                continue;
+            }
+
+            _exits.Add(new BandExit(inside, teleporter.PointDest, map));
+        }
+    }
+
+    /// <summary>The way off the level nearest <paramref name="from"/> by the walk there. False if there's none.</summary>
+    public bool TryFindExit(Point3D from, out BandExit exit)
+    {
+        exit = default;
+        var best = int.MaxValue;
+
+        foreach (var candidate in _exits)
+        {
+            if (TryRoute(from, candidate.Inside, _exitRoute) && _exitRoute.Count < best)
+            {
+                best = _exitRoute.Count;
+                exit = candidate;
+            }
+        }
+
+        return best != int.MaxValue;
+    }
+
+    /// <summary>
+    /// The band has fled through <paramref name="exit"/>: all of it, ghosts too, steps out, to raise
+    /// its dead, bind its wounds and go back in. Monsters don't follow through.
+    /// </summary>
+    internal void StepOut(BandExit exit)
+    {
+        _outsideSince = Core.TickCount;
+        _cameOutBy = exit;
+        _patchedUp = false;
+        MoveBand(exit.Outside, exit.Map);
+        _captain?.Voice.OnEscaped();
+    }
+
+    internal void TendOutside(long now)
+    {
+        var party = Members;
+
+        if (party == null || IsFighting(party))
+        {
+            return;
+        }
+
+        if (!_patchedUp)
+        {
+            if (now - _outsideSince >= PatchUpMs)
+            {
+                _patchedUp = true;
+                PatchUp(party);
+                _captain.Voice.OnPatchedUp();
+            }
+
+            return;
+        }
+
+        if (now - _outsideSince >= (long)BandSystem.EscapeRest.TotalMilliseconds)
+        {
+            _outsideSince = 0;
+            MoveBand(_cameOutBy.Inside, Map);
+            _captain.Voice.OnBackIn();
+        }
+    }
+
+    /// <summary>The dead raised, the wounds bound, the packs refilled.</summary>
+    private void PatchUp(CompanionParty party)
+    {
+        foreach (var member in party.Members)
+        {
+            if (member == null)
+            {
+                continue;
+            }
+
+            if (member.IsDeadPet)
+            {
+                _ghostsSince.Remove(member);
+                member.PlaySound(0x214);
+                member.FixedEffect(0x376A, 10, 16);
+                member.ResurrectPet();
+            }
+
+            Refresh(member);
+            member.RestockForBand();
+        }
+
+        Refresh(_captain);
+    }
+
+    private static void Refresh(Mobile m)
+    {
+        m.Hits = m.HitsMax;
+        m.Stam = m.StamMax;
+        m.Mana = m.ManaMax;
+        m.Poison = null;
+    }
+
+    /// <summary>The captain and every member, living or dead, to <paramref name="p"/>, out of their fights.</summary>
+    private void MoveBand(Point3D p, Map map)
+    {
+        if (_captain == null)
+        {
+            return;
+        }
+
+        using var queue = PooledRefQueue<Mobile>.Create();
+        queue.Enqueue(_captain);
+
+        if (Members is { } party)
+        {
+            foreach (var member in party.Members)
+            {
+                if (member is { Deleted: false })
+                {
+                    queue.Enqueue(member);
+                }
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            var m = queue.Dequeue();
+            m.Combatant = null;
+            m.Warmode = false;
+            m.MoveToWorld(p, map);
+            m.PlaySound(0x1FE);
         }
     }
 
@@ -532,11 +717,12 @@ public partial class AdventurerBand : Item
         if (_levelMap.IsUseful)
         {
             logger.Information(
-                "Adventuring band at {Location} mapped its level: {Tiles} tiles, {Stops} stops in reach, {Patches} patches to sweep",
+                "Adventuring band at {Location} mapped its level: {Tiles} tiles, {Stops} stops in reach, {Patches} patches to sweep, {Exits} ways out",
                 Location,
                 _levelMap.Tiles,
                 _waypoints.Count,
-                _levelMap.Patches
+                _levelMap.Patches,
+                _exits.Count
             );
         }
         else

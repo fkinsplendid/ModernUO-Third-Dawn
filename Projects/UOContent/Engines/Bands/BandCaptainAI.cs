@@ -62,6 +62,10 @@ public sealed class BandCaptainAI : MeleeAI
     private long _retreatUntil;
     private long _regroupUntil;
 
+    // Fleeing for a way off the level, rather than just away.
+    private bool _escaping;
+    private AdventurerBand.BandExit _escapeExit;
+
     public BandCaptainAI(BandCaptain captain) : base(captain) => Captain = captain;
 
     public BandCaptain Captain { get; }
@@ -93,6 +97,15 @@ public sealed class BandCaptainAI : MeleeAI
     {
         if (TryJoinBandFight())
         {
+            return true;
+        }
+
+        // Out through an exit: the band only rests, and the marker brings it back in.
+        if (Captain.Band?.IsOutside == true)
+        {
+            Mobile.Warmode = false;
+            _hasGoal = false;
+            _leg = null;
             return true;
         }
 
@@ -431,7 +444,7 @@ public sealed class BandCaptainAI : MeleeAI
             _progressAt = now;
         }
 
-        if (_leg.Follow(false, ArrivalRange))
+        if (_leg.Follow(_escaping, ArrivalRange))
         {
             if (OnLastHop)
             {
@@ -522,10 +535,50 @@ public sealed class BandCaptainAI : MeleeAI
             : now + Utility.RandomMinMax(GlanceMinMs, GlanceMaxMs);
     }
 
+    /// <summary>A step on the run for the exit; through it on arrival. Cut off, he runs blind.</summary>
+    private void Escape()
+    {
+        var now = Core.TickCount;
+
+        switch (WalkLeg(now))
+        {
+            case LegResult.Arrived:
+                {
+                    EndEscape();
+                    _retreatUntil = 0;
+                    Mobile.Combatant = null;
+                    Mobile.FocusMob = null;
+                    Action = ActionType.Wander;
+                    Captain.Band?.StepOut(_escapeExit);
+                    break;
+                }
+            case LegResult.Stuck:
+                {
+                    EndEscape();
+                    _retreatUntil = now + RetreatMs;
+                    break;
+                }
+        }
+    }
+
+    private void EndEscape()
+    {
+        _escaping = false;
+        _hasGoal = false;
+        _leg = null;
+    }
+
     // ---------- In a fight ----------
 
     public override bool DoActionCombat()
     {
+        // Running for the exit: no turning back to fight.
+        if (_escaping)
+        {
+            Action = ActionType.Flee;
+            return true;
+        }
+
         var foe = Mobile.Combatant;
 
         // Never a bandmate: a band from before bandmates were protected can still carry one in the save.
@@ -616,6 +669,14 @@ public sealed class BandCaptainAI : MeleeAI
 
         Voice.OnRetreat();
 
+        // Make for the nearest way out, as a party in real trouble would, to recover outside.
+        if (Captain.Band?.TryFindExit(Mobile.Location, out var exit) == true)
+        {
+            _escaping = true;
+            _escapeExit = exit;
+            SetGoal(exit.Inside);
+        }
+
         // One word is enough: the retreat is the whole party's.
         if (Party is { } party)
         {
@@ -633,9 +694,18 @@ public sealed class BandCaptainAI : MeleeAI
         Action = ActionType.Flee;
     }
 
-    /// <summary>Runs from whatever is nearest until the retreat is over, then regroups.</summary>
+    /// <summary>
+    /// Runs for the way out, if there is one, and through it; else runs from whatever is nearest
+    /// until the retreat is over, then regroups.
+    /// </summary>
     public override bool DoActionFlee()
     {
+        if (_escaping)
+        {
+            Escape();
+            return true;
+        }
+
         if (!Retreating)
         {
             if (_retreatUntil == 0)

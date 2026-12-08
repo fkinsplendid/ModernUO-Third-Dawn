@@ -403,6 +403,23 @@ public sealed class BandVoice
         CaptainSays(BandSpeech.Line(BandLine.Retreat));
     }
 
+    /// <summary>The band is out through an exit, having fled.</summary>
+    public void OnEscaped()
+    {
+        StopScene();
+        CaptainSays(BandSpeech.Line(BandLine.Escaped));
+    }
+
+    /// <summary>Outside, the dead raised and the wounds bound.</summary>
+    public void OnPatchedUp() => CaptainSays(BandSpeech.Line(BandLine.PatchedUp));
+
+    /// <summary>Back in through the exit they fled by.</summary>
+    public void OnBackIn()
+    {
+        _retreated = false;
+        CaptainSays(BandSpeech.Line(BandLine.BackIn));
+    }
+
     public void OnYield(Mobile foe)
     {
         var now = Core.TickCount;

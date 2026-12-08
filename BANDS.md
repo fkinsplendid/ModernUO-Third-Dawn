@@ -151,6 +151,14 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   sweep. With every patch swept, a new sweep starts from where he stands.
 - **Silver.** Every band weapon is silver (double damage to undead): the undead halls were a slog.
   The kit is impervious and never lootable, so the silver stays with the band.
+- **Escape.** A retreat used to be a blind run away from the nearest monster for 8 seconds; a
+  Destard captain ran himself into a corner at the exit. Now the captain runs for the nearest way
+  off his level (a plain teleporter on the mapped level that leads off it), by the shortest way.
+  There the whole band, ghosts too, steps out. Monsters don't follow. After a 20-second breather
+  the dead are raised and everyone healed and restocked; after `bands.escapeRest` (2 minutes) in
+  all, they go back in the way they came and carry on. Cut off on the way, the captain runs blind
+  as before. Like a player party: out, rez, heal, back in. A band found off its level for any other
+  reason (a restart while it was out) is brought back to camp.
 - **Magic weapons.** A band marker has a weapon grade (`WeaponGrade`, saved): when the band
   musters, every weapon rolls its damage and accuracy a step either side of it, so a band of power
   carries a mix of force, power and vanquishing blades. Destard's bands are of power: dragon packs

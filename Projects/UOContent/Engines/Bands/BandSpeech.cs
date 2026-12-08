@@ -26,6 +26,11 @@ public enum BandLine
     Retreat,
     CaptainIdle,
 
+    // Fled out through an exit, patching up outside, and going back in.
+    Escaped,
+    PatchedUp,
+    BackIn,
+
     // The members, when the captain falls.
     CaptainDown,
 
@@ -204,6 +209,27 @@ public static partial class BandSpeech
             "Out! Get out, now!",
             "Retreat! Run, and don't look back!",
             "Break off! We're done here!"
+        );
+        Add(BandLine.Escaped,
+            "Through! Everyone through!",
+            "We're out. Breathe. Just breathe.",
+            "Out! Count heads. Who's still with us?",
+            "Made it. Gods, that was close.",
+            "Clear of it. Sit down before you fall down."
+        );
+        Add(BandLine.PatchedUp,
+            "Raise the fallen, bind the wounds. Then we go back.",
+            "On your feet. Drink something. We're not finished.",
+            "Everyone whole? Good. Check your kit.",
+            "Up you get. Nobody stays dead on my watch.",
+            "Patch up quick. I want that hall back."
+        );
+        Add(BandLine.BackIn,
+            "Right. Back in, and this time we stay together.",
+            "Back down. Slow and careful.",
+            "Again. And nobody charges ahead of me.",
+            "Back in. They'll not catch us napping twice.",
+            "In we go. Steel out."
         );
         Add(BandLine.CaptainIdle,
             "Eyes open. This place likes to surprise you.",
