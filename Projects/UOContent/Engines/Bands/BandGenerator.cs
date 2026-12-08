@@ -19,7 +19,20 @@ public static class BandGenerator
         new("Despise level 1", new Point3D(5435, 589, 47), 3, 70),
         new("Despise level 2", new Point3D(5441, 680, 20), 10, 70),
         new("Despise level 3, upper", new Point3D(5482, 791, 60), 12, 125),
-        new("Despise level 3, lower", new Point3D(5504, 939, 20), 15, 115)
+        new("Despise level 3, lower", new Point3D(5504, 939, 20), 15, 115),
+
+        // Covetous is one floor height throughout: its levels are cut off from each other by rock, and
+        // the level map keeps each band to its own. The dragon's nook and a mummy pocket are too
+        // small to patrol.
+        new("Covetous, entrance level", new Point3D(5443, 1918, 0), 5, 65),
+        new("Covetous, southern caves", new Point3D(5498, 1998, 0), 11, 115),
+        new("Covetous, undead halls", new Point3D(5560, 1876, 0), 13, 60),
+
+        // Shame's treasure nooks and kraken pools are left out.
+        new("Shame level 1", new Point3D(5477, 67, 20), 8, 95),
+        new("Shame level 2", new Point3D(5568, 36, 0), 10, 85),
+        new("Shame level 3", new Point3D(5477, 183, 0), 13, 140),
+        new("Shame level 4", new Point3D(5760, 99, 0), 15, 120)
     ];
 
     public static void Configure()

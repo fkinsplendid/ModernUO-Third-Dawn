@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built**, **stage 3 begun**: Despise has a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous and Shame have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
 
 ## Built on the companion system
 
@@ -107,6 +107,13 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   level 10; level 3 upper (trolls, ogres, ogre lord) level 12; level 3 lower (ettins, cyclops, acid
   elemental) level 15. (First tried at 18 and 22: the level-18 band beat five ogre lords with no
   one falling.)
+- Covetous: entrance level (harpies, gazers, corpsers) level 5; southern caves (giant and dread
+  spiders, elder gazer) level 11; undead halls (lich, bone knights, mummies) level 13. Its dragon's
+  nook and a mummy pocket are too small to patrol. Shame: level 1 (earth elementals, scorpions) 8;
+  level 2 (air and dull copper elementals) 10; level 3 (fire and poison elementals, evil mages) 13;
+  level 4 (blood and acid elementals, evil mage lords) 15. First guesses, to be tuned in play.
+  Levels were found with an offline walk survey of the map files, which agreed with Despise's known
+  levels: Covetous is all one floor height, its levels cut off by rock.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
 - Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
   a run of them can drain potions, bandages and reagents.
