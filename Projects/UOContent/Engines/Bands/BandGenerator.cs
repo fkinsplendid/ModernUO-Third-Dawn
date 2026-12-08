@@ -1,3 +1,4 @@
+using System;
 using Server.Logging;
 
 namespace Server.Engines.Bands;
@@ -38,7 +39,7 @@ public static class BandGenerator
         // halfway down the ramp, so the band's map takes in both.
         new("Deceit level 1", new Point3D(5170, 536, -25), 6, 90),
         new("Deceit level 2", new Point3D(5318, 578, 0), 9, 50),
-        new("Deceit level 3", new Point3D(5192, 695, 0), 14, 55),
+        new("Deceit level 3", new Point3D(5196, 695, 0), 14, 55),
         new("Deceit level 4", new Point3D(5320, 708, 0), 16, 55),
 
         // On this shard Wrong is a Juka stronghold: packs of Juka lords, mages and warriors, and golems.
@@ -92,6 +93,44 @@ public static class BandGenerator
             PatrolRange = spot.PatrolRange
         };
 
-        band.MoveToWorld(spot.Location, Map.Trammel);
+        band.MoveToWorld(StandingPlace(spot), Map.Trammel);
+    }
+
+    // How far a marker may be moved to find it somewhere to stand.
+    private const int StandingSearch = 5;
+
+    /// <summary>
+    /// The spot's location if a band can stand there, else the nearest place within a few tiles that
+    /// it can. A spawner can sit in a pond, and a band mustered in one never gets out.
+    /// </summary>
+    private static Point3D StandingPlace(BandSpot spot)
+    {
+        var map = Map.Trammel;
+        var p = spot.Location;
+
+        if (map.CanSpawnMobile(p))
+        {
+            return p;
+        }
+
+        for (var r = 1; r <= StandingSearch; r++)
+        {
+            for (var dy = -r; dy <= r; dy++)
+            {
+                for (var dx = -r; dx <= r; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r &&
+                        map.CanSpawnMobile(p.X + dx, p.Y + dy, p.Z - 5, p.Z + 5, false, false, out var z))
+                    {
+                        var moved = new Point3D(p.X + dx, p.Y + dy, z);
+                        logger.Warning("Band marker for {Spot} can't stand at {Location}: moved to {Moved}", spot.Name, p, moved);
+                        return moved;
+                    }
+                }
+            }
+        }
+
+        logger.Warning("Band marker for {Spot} can't stand at {Location}, nor anywhere near", spot.Name, p);
+        return p;
     }
 }

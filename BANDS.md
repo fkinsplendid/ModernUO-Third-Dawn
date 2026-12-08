@@ -120,6 +120,9 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   1 runs from a pit 50 below up to the main floor, so its marker stands halfway down the ramp: a
   mapped level takes in spawners as far above and below the marker as the map reaches (25), not
   only the 20 used before mapping.
+- `[GenBands` checks each marker spot can be stood on, and if not moves it to the nearest place
+  within 5 tiles that can, with a warning in the log: Deceit level 3's first spot, on a poison
+  elemental spawner, was in a pond, and its band mustered in the water and never got out.
 - Wrong is a Juka stronghold on this shard: packs of 5 to 9 Juka lords, mages and warriors, and
   golems. West halls 16, east halls 17.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
