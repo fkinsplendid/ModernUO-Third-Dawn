@@ -53,8 +53,8 @@ public static class BandGenerator
         // Destard's main level runs down a long stair to a floor 40 below, split by height like
         // Despise's third. The shadow wyrms' nook and the ancient wyrm's lair are left to players.
         // Dragons outlast plain steel: these bands carry weapons of power.
-        new("Destard, upper halls", new Point3D(5250, 869, 0), 17, 105, WeaponDamageLevel.Power),
-        new("Destard, lower halls", new Point3D(5247, 956, -40), 19, 70, WeaponDamageLevel.Power),
+        new("Destard, upper halls", new Point3D(5250, 869, 0), 21, 105, WeaponDamageLevel.Power),
+        new("Destard, lower halls", new Point3D(5247, 956, -40), 23, 70, WeaponDamageLevel.Power),
 
         new("Fire, west halls", new Point3D(5689, 1387, 1), 16, 100),
         new("Fire, east halls", new Point3D(5787, 1427, 17), 17, 110)

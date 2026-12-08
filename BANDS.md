@@ -124,7 +124,8 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   within 5 tiles that can, with a warning in the log: Deceit level 3's first spot, on a poison
   elemental spawner, was in a pond, and its band mustered in the water and never got out.
 - Destard: upper halls (packs of a dragon, two drakes and a wyvern; giant serpents, water
-  elementals) 17; lower halls, 40 below (the same dragon packs, nothing else) 19. The shadow wyrms'
+  elementals) 21; lower halls, 40 below (the same dragon packs, nothing else) 23. (First tried at
+  17 and 19, then with weapons of power too: battered, by several packs at once.) The shadow wyrms'
   nook and the ancient wyrm's lair are left to players. Fire: west halls (evil mages and lords,
   hell hound packs, daemons, efreets, a lich lord) 16; east halls (fire elementals, lava serpents
   and lizards, efreets, and a nest of liches and bone mages) 17.
