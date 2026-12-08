@@ -5,8 +5,45 @@ namespace Server.Mobiles;
 
 public class ArcherAI : BaseAI
 {
+    // A swing comes round this soon: the bow is ready, and only waits on the archer standing still.
+    private const int ShotReadyMs = 400;
+
+    // The longest an archer holds his ground for one shot, on top of the standing still it needs.
+    private const int HoldSlackMs = 1500;
+
+    // When the archer, holding his ground with a foe too close, gives up and steps away; 0 when not holding.
+    private long _holdUntil;
+
     public ArcherAI(BaseCreature m) : base(m)
     {
+    }
+
+    /// <summary>
+    /// A bow fires only after its archer has stood still a moment (a full second before AOS). An
+    /// archer that stepped away from every foe who came close never stood still, so never fired: a
+    /// fighter chasing him had him running in circles. With a foe too close and the bow ready, he
+    /// now holds his ground long enough to loose an arrow, then steps away, then shoots again.
+    /// </summary>
+    private bool HoldsGroundToShoot(Mobile combatant)
+    {
+        var now = Core.TickCount;
+
+        var tooClose = (int)Mobile.GetDistanceToSqrt(combatant) < Mobile.RangeFight;
+        var bowReady = Mobile.NextCombatTime - now < ShotReadyMs;
+
+        if (!tooClose || !bowReady || !Mobile.InLOS(combatant))
+        {
+            _holdUntil = 0;
+            return false;
+        }
+
+        if (_holdUntil == 0)
+        {
+            var stillMs = Core.SE ? 250 : Core.AOS ? 500 : 1000;
+            _holdUntil = now + stillMs + HoldSlackMs;
+        }
+
+        return now - _holdUntil < 0;
     }
 
     public override bool DoActionWander()
@@ -41,7 +78,12 @@ public class ArcherAI : BaseAI
             return true;
         }
 
-        if (!WalkMobileRange(combatant, 1, false, Mobile.RangeFight, Mobile.Weapon.MaxRange))
+        if (HoldsGroundToShoot(combatant))
+        {
+            this.DebugSayFormatted($"I stand my ground to shoot {combatant.Name}");
+            Mobile.Direction = Mobile.GetDirectionTo(combatant);
+        }
+        else if (!WalkMobileRange(combatant, 1, false, Mobile.RangeFight, Mobile.Weapon.MaxRange))
         {
             this.DebugSayFormatted($"I am still not in range of {combatant.Name}");
 
