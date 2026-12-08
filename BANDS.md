@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous, Shame, Deceit and Wrong have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous, Shame, Deceit, Wrong, Destard and Fire have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
 
 ## Built on the companion system
 
@@ -123,6 +123,11 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 - `[GenBands` checks each marker spot can be stood on, and if not moves it to the nearest place
   within 5 tiles that can, with a warning in the log: Deceit level 3's first spot, on a poison
   elemental spawner, was in a pond, and its band mustered in the water and never got out.
+- Destard: upper halls (packs of a dragon, two drakes and a wyvern; giant serpents, water
+  elementals) 17; lower halls, 40 below (the same dragon packs, nothing else) 19. The shadow wyrms'
+  nook and the ancient wyrm's lair are left to players. Fire: west halls (evil mages and lords,
+  hell hound packs, daemons, efreets, a lich lord) 16; east halls (fire elementals, lava serpents
+  and lizards, efreets, and a nest of liches and bone mages) 17.
 - Wrong is a Juka stronghold on this shard: packs of 5 to 9 Juka lords, mages and warriors, and
   golems. West halls 16, east halls 17.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.

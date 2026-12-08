@@ -44,7 +44,15 @@ public static class BandGenerator
 
         // On this shard Wrong is a Juka stronghold: packs of Juka lords, mages and warriors, and golems.
         new("Wrong, west halls", new Point3D(5690, 534, 0), 16, 45),
-        new("Wrong, east halls", new Point3D(5828, 530, 0), 17, 65)
+        new("Wrong, east halls", new Point3D(5828, 530, 0), 17, 65),
+
+        // Destard's main level runs down a long stair to a floor 40 below, split by height like
+        // Despise's third. The shadow wyrms' nook and the ancient wyrm's lair are left to players.
+        new("Destard, upper halls", new Point3D(5250, 869, 0), 17, 105),
+        new("Destard, lower halls", new Point3D(5247, 956, -40), 19, 70),
+
+        new("Fire, west halls", new Point3D(5689, 1387, 1), 16, 100),
+        new("Fire, east halls", new Point3D(5787, 1427, 17), 17, 110)
     ];
 
     public static void Configure()
