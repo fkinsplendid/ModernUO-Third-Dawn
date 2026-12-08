@@ -344,6 +344,36 @@ public class BandTests : IDisposable
     private static BaseWeapon WornWeapon(Mobile m) => m.Items.Find(item => item is BaseWeapon) as BaseWeapon;
 
     [Fact]
+    public void ABandOfPower_CarriesMagicBlades_ARollEitherSide()
+    {
+        var band = new AdventurerBand { Level = 17, WeaponGrade = WeaponDamageLevel.Power };
+        band.MoveToWorld(Origin, Map.Felucca);
+
+        try
+        {
+            band.Muster();
+
+            var fighters = new Mobile[]
+                { band.Captain, band.Members[CompanionRole.Warrior], band.Members[CompanionRole.Bard] };
+
+            foreach (var fighter in fighters)
+            {
+                var weapon = WornWeapon(fighter);
+                Assert.InRange(weapon.DamageLevel, WeaponDamageLevel.Force, WeaponDamageLevel.Vanq);
+                Assert.InRange(weapon.AccuracyLevel, WeaponAccuracyLevel.Eminently, WeaponAccuracyLevel.Supremely);
+                Assert.Equal(SlayerName.Silver, weapon.Slayer);
+            }
+        }
+        finally
+        {
+            band.Delete();
+        }
+
+        // A band of plain steel stays plain.
+        Run((plain, captain) => Assert.Equal(WeaponDamageLevel.Regular, WornWeapon(captain).DamageLevel));
+    }
+
+    [Fact]
     public void BandKit_NeverWears()
     {
         Run((band, captain) =>

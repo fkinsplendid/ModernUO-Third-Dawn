@@ -111,6 +111,31 @@ public static class BandRules
     /// Bands go armed against the dead: the weapon in hand is silver. Only a weapon actually worn,
     /// never the fists every unarmed creature shares.
     /// </summary>
+    /// <summary>
+    /// The weapons <paramref name="m"/> wears become magic, of about <paramref name="grade"/>: each
+    /// rolls its damage and accuracy a step either side of it, as found in a dungeon. Plain steel is
+    /// left as it is.
+    /// </summary>
+    public static void GradeWeapons(Mobile m, WeaponDamageLevel grade)
+    {
+        if (grade == WeaponDamageLevel.Regular)
+        {
+            return;
+        }
+
+        foreach (var item in m.Items)
+        {
+            if (item is BaseWeapon weapon)
+            {
+                weapon.DamageLevel = (WeaponDamageLevel)RollGrade((int)grade, (int)WeaponDamageLevel.Vanq);
+                weapon.AccuracyLevel = (WeaponAccuracyLevel)RollGrade((int)grade, (int)WeaponAccuracyLevel.Supremely);
+                weapon.Identified = true;
+            }
+        }
+    }
+
+    private static int RollGrade(int grade, int max) => Math.Clamp(grade + Utility.RandomMinMax(-1, 1), 1, max);
+
     public static void ArmWithSilver(Mobile m)
     {
         foreach (var item in m.Items)

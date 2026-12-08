@@ -16,7 +16,7 @@ namespace Server.Engines.Bands;
 /// level's spawners, patches up band ghosts nobody raised, and when the captain falls, sends the
 /// rest home and musters a fresh band later.
 /// </summary>
-[SerializationGenerator(0)]
+[SerializationGenerator(1)]
 public partial class AdventurerBand : Item
 {
     private const int DefaultLevel = 10;
@@ -66,6 +66,12 @@ public partial class AdventurerBand : Item
     [SerializableField(3)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private DateTime _nextMuster;
+
+    // How keen the band's blades are: the deepest dungeons call for better than plain steel.
+    // Taken up when a band musters.
+    [SerializableField(4)]
+    [SerializedCommandProperty(AccessLevel.GameMaster)]
+    private WeaponDamageLevel _weaponGrade;
 
     // Patrol points: the spawners on this level, where the monsters are. Found afresh after a restart.
     private readonly List<Point3D> _waypoints = [];
@@ -147,6 +153,16 @@ public partial class AdventurerBand : Item
         Recruit(captain, new CompanionWarrior());
         Recruit(captain, new CompanionCutthroat());
         Recruit(captain, new CompanionMage());
+
+        BandRules.GradeWeapons(captain, _weaponGrade);
+
+        if (Members is { } party)
+        {
+            foreach (var member in party.Members)
+            {
+                BandRules.GradeWeapons(member, _weaponGrade);
+            }
+        }
 
         BandNews.OnSetOut(captain);
     }

@@ -150,6 +150,10 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   sweep. With every patch swept, a new sweep starts from where he stands.
 - **Silver.** Every band weapon is silver (double damage to undead): the undead halls were a slog.
   The kit is impervious and never lootable, so the silver stays with the band.
+- **Magic weapons.** A band marker has a weapon grade (`WeaponGrade`, saved): when the band
+  musters, every weapon rolls its damage and accuracy a step either side of it, so a band of power
+  carries a mix of force, power and vanquishing blades. Destard's bands are of power: dragon packs
+  stomped them on plain steel. Every other band keeps plain (silver) steel.
 - **The cut-throat replaces the bard.** Bands kept winning every fight, ogre lords and cyclops
   included, and a bard's provocation (turning monsters on each other) looked to be why. A band's
   third member is now a cut-throat (`CompanionCutthroat`): a fencer in leathers with bandages and no
