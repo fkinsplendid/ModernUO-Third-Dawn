@@ -501,6 +501,11 @@ public partial class AdventurerBand : Item
 
     // Steps followed up (or down) a stair off the level, to somewhere out of the fight to rest.
     private const int StairClimb = 10;
+
+    private const int MaxExitsLogged = 12;
+
+    // The ways out are stairs, the level having no teleporter out.
+    private bool _exitsAreStairs;
     private readonly List<Point3D> _exitRoute = [];
 
     // When the band stepped out to recover; 0 while it's inside. Forgotten on a restart.
@@ -536,7 +541,9 @@ public partial class AdventurerBand : Item
         }
 
         // No way out: up (or down) the stairs instead, past where the level ends.
-        if (_exits.Count == 0)
+        _exitsAreStairs = _exits.Count == 0;
+
+        if (_exitsAreStairs)
         {
             _exits.AddRange(_stairExits);
         }
@@ -790,6 +797,23 @@ public partial class AdventurerBand : Item
                 _levelMap.Patches,
                 _exits.Count
             );
+
+            if (_exits.Count > 0)
+            {
+                using var ways = PooledRefList<string>.Create();
+
+                for (var i = 0; i < _exits.Count && i < MaxExitsLogged; i++)
+                {
+                    ways.Add($"{_exits[i].Inside} to {_exits[i].Outside}");
+                }
+
+                logger.Information(
+                    "Adventuring band at {Location} ways out ({Kind}): {Ways}",
+                    Location,
+                    _exitsAreStairs ? "stairs" : "teleporters",
+                    string.Join("; ", ways.ToArray())
+                );
+            }
         }
         else
         {
