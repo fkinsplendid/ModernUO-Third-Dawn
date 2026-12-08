@@ -31,8 +31,8 @@ public static class BandGenerator
         // Shame's treasure nooks and kraken pools are left out.
         new("Shame level 1", new Point3D(5477, 67, 20), 8, 95),
         new("Shame level 2", new Point3D(5568, 36, 0), 10, 85),
-        new("Shame level 3", new Point3D(5477, 183, 0), 13, 140),
-        new("Shame level 4", new Point3D(5760, 99, 0), 15, 120)
+        new("Shame level 3", new Point3D(5477, 183, 0), 16, 140),
+        new("Shame level 4", new Point3D(5760, 99, 0), 18, 120)
     ];
 
     public static void Configure()

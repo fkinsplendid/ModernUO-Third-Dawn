@@ -110,8 +110,8 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
 - Covetous: entrance level (harpies, gazers, corpsers) level 5; southern caves (giant and dread
   spiders, elder gazer) level 11; undead halls (lich, bone knights, mummies) level 13. Its dragon's
   nook and a mummy pocket are too small to patrol. Shame: level 1 (earth elementals, scorpions) 8;
-  level 2 (air and dull copper elementals) 10; level 3 (fire and poison elementals, evil mages) 13;
-  level 4 (blood and acid elementals, evil mage lords) 15. First guesses, to be tuned in play.
+  level 2 (air and dull copper elementals) 10; level 3 (fire and poison elementals, evil mages) 16;
+  level 4 (blood and acid elementals, evil mage lords) 18. (First tried at 13 and 15: overrun by packs of casters that hit like ogre lords.)
   Levels were found with an offline walk survey of the map files, which agreed with Despise's known
   levels: Covetous is all one floor height, its levels cut off by rock.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
