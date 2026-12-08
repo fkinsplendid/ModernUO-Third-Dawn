@@ -308,6 +308,42 @@ public class BandTests : IDisposable
     }
 
     [Fact]
+    public void Bands_CarrySilver_ButTheSharedFistsStayPlain()
+    {
+        Run((band, captain) =>
+        {
+            Assert.Equal(SlayerName.Silver, WornWeapon(captain).Slayer);
+            Assert.Equal(SlayerName.Silver, WornWeapon(band.Members[CompanionRole.Warrior]).Slayer);
+            Assert.Equal(SlayerName.Silver, WornWeapon(band.Members[CompanionRole.Bard]).Slayer);
+
+            // Silver bites the dead, not the living.
+            var zombie = Place(new Zombie());
+            var ettin = Place(new Ettin());
+
+            try
+            {
+                var silver = SlayerGroup.GetEntryByName(WornWeapon(captain).Slayer);
+                Assert.True(silver.Slays(zombie));
+                Assert.False(silver.Slays(ettin));
+            }
+            finally
+            {
+                zombie.Delete();
+                ettin.Delete();
+            }
+
+            // An unarmed creature's fists are shared by them all: never silvered.
+            var unarmed = new Zombie();
+            BandRules.ArmWithSilver(unarmed);
+            Assert.True(Mobile.DefaultWeapon is not BaseWeapon fists || fists.Slayer == SlayerName.None);
+            unarmed.Delete();
+        });
+    }
+
+    // The test host has no tile data, so items have no layer: found among what's worn instead.
+    private static BaseWeapon WornWeapon(Mobile m) => m.Items.Find(item => item is BaseWeapon) as BaseWeapon;
+
+    [Fact]
     public void BandKit_NeverWears()
     {
         Run((band, captain) =>

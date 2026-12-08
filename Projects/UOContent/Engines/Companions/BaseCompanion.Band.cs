@@ -33,6 +33,7 @@ public abstract partial class BaseCompanion
 
         State = CompanionState.Active;
         CompanionSystem.Register(this);
+        BandRules.ArmWithSilver(this);
         MoveToWorld(captain.Location, captain.Map);
         return true;
     }

@@ -6,8 +6,9 @@ using Server.Mobiles;
 namespace Server.Engines.Bands;
 
 /// <summary>
-/// The captain's brain: ordinary melee fighting, plus leading. Out of a fight the captain walks the
-/// patrol from spawner to spawner, but waits for stragglers and lets the band rest and heal first.
+/// The captain's brain: ordinary melee fighting, plus leading. Out of a fight the captain sweeps the
+/// level, every spawner, side room and dead end, nearest first, lingering at spawners and glancing
+/// into nooks, but waits for stragglers and lets the band rest and heal first.
 /// A fight is picked only when the band is ready, and joined whenever anyone in the band is
 /// attacked. A foe a player is fighting is given up at once. When the companions read the fight
 /// as lost and the band is hurting, the captain calls the retreat and runs, and the band, seeing
@@ -18,6 +19,10 @@ public sealed class BandCaptainAI : MeleeAI
 {
     private const int DwellMinMs = 4000;
     private const int DwellMaxMs = 12000;
+
+    // A sweep goal that isn't a spawner is only looked into: a glance round, and on.
+    private const int GlanceMinMs = 500;
+    private const int GlanceMaxMs = 1500;
     private const int ArrivalRange = 2;
     private const int StragglerRange = 8;
     private const int StuckTicks = 12;
@@ -72,7 +77,12 @@ public sealed class BandCaptainAI : MeleeAI
 
     public override bool Think()
     {
-        Captain.Band?.ExploreLevel(Mobile);
+        if (Captain.Band is { } band)
+        {
+            band.ExploreLevel(Mobile);
+            band.NoteCaptainAt(Mobile.Location);
+        }
+
         Voice.Think();
         return base.Think();
     }
@@ -460,6 +470,7 @@ public sealed class BandCaptainAI : MeleeAI
     private void GiveUpOn(Point3D goal, long now)
     {
         _unreachable[goal] = now + AvoidMs;
+        Captain.Band?.NoteGaveUp(goal);
 
         // Straight on to another stop: no dwelling in a dead end.
         Arrive(now);
@@ -506,7 +517,9 @@ public sealed class BandCaptainAI : MeleeAI
         _hasGoal = false;
         _leg = null;
         _stuck = 0;
-        _dwellUntil = now + Utility.RandomMinMax(DwellMinMs, DwellMaxMs);
+        _dwellUntil = Captain.Band?.IsStop(_goal) != false
+            ? now + Utility.RandomMinMax(DwellMinMs, DwellMaxMs)
+            : now + Utility.RandomMinMax(GlanceMinMs, GlanceMaxMs);
     }
 
     // ---------- In a fight ----------

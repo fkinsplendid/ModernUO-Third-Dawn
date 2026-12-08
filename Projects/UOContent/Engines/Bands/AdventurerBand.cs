@@ -32,6 +32,10 @@ public partial class AdventurerBand : Item
     // How near a stop or a walker must stand to a mapped tile to be on the map.
     private const int TileReach = 3;
 
+    // How near the captain must come to a patch's goal for the patch to count as swept: in sight of
+    // a nook, not standing in it.
+    private const int SweepSight = 5;
+
     // Within this of the marker, the captain is back at camp.
     private const int CampRange = 3;
 
@@ -331,9 +335,11 @@ public partial class AdventurerBand : Item
     // ---------- Patrol ----------
 
     /// <summary>
-    /// The next stop on the patrol: a spawner on this level a fair walk from <paramref name="walker"/>,
-    /// not the one just visited nor one it gave up on, and one the pathfinder can find a way to if
-    /// any of the few tried can be. The marker itself when the level has none.
+    /// The next stop on the patrol. Once the level is mapped, the band sweeps it: the nearest patch of
+    /// it not yet looked into, a spawner's or a nook's (see <see cref="BandLevelMap"/>). Before that,
+    /// a spawner on this level a fair walk from <paramref name="walker"/>, not the one just visited
+    /// nor one it gave up on, and one the pathfinder can find a way to if any of the few tried can be.
+    /// The marker itself when there's nowhere to go.
     /// </summary>
     public Point3D NextWaypoint(Mobile walker, Point3D last, Predicate<Point3D> avoid)
     {
@@ -348,18 +354,10 @@ public partial class AdventurerBand : Item
         var from = walker.Location;
         using var choices = PooledRefList<Point3D>.Create();
 
-        // With the level mapped, every stop has a known way to it, however far: roam the whole level.
+        // With the level mapped, the band sweeps it: on to the nearest corner it hasn't looked into.
         if (_levelMap?.IsUseful == true)
         {
-            foreach (var point in _waypoints)
-            {
-                if (point != last && !avoid(point) && !Utility.InRange(from, point, MinLegLength - 1))
-                {
-                    choices.Add(point);
-                }
-            }
-
-            return choices.Count > 0 ? choices[Utility.Random(choices.Count)] : Location;
+            return _levelMap.TryNextSweepGoal(from, avoid, SweepSight, out var goal) ? goal : Location;
         }
 
         foreach (var point in _waypoints)
@@ -405,6 +403,21 @@ public partial class AdventurerBand : Item
         return choices[first];
     }
 
+    /// <summary>A spawner stop, where the band lingers; the sweep's other goals are only looked into.</summary>
+    public bool IsStop(Point3D point) => _waypoints.Contains(point);
+
+    /// <summary>The captain is at <paramref name="p"/>: the nooks in sight of it are swept.</summary>
+    internal void NoteCaptainAt(Point3D p)
+    {
+        if (_levelMap?.IsUseful == true)
+        {
+            _levelMap.MarkSwept(p, SweepSight);
+        }
+    }
+
+    /// <summary>The captain couldn't get to <paramref name="goal"/>: it's left out of this sweep.</summary>
+    internal void NoteGaveUp(Point3D goal) => _levelMap?.MarkGoalSwept(goal);
+
     private void FindWaypoints()
     {
         _waypoints.Clear();
@@ -428,6 +441,11 @@ public partial class AdventurerBand : Item
             {
                 _waypoints.Add(tile);
             }
+        }
+
+        if (mapped)
+        {
+            _levelMap.SetStops(_waypoints);
         }
     }
 
@@ -491,10 +509,11 @@ public partial class AdventurerBand : Item
         if (_levelMap.IsUseful)
         {
             logger.Information(
-                "Adventuring band at {Location} mapped its level: {Tiles} tiles, {Stops} stops in reach",
+                "Adventuring band at {Location} mapped its level: {Tiles} tiles, {Stops} stops in reach, {Patches} patches to sweep",
                 Location,
                 _levelMap.Tiles,
-                _waypoints.Count
+                _waypoints.Count,
+                _levelMap.Patches
             );
         }
         else

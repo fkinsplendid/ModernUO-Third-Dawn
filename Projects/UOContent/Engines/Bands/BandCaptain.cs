@@ -109,6 +109,8 @@ public partial class BandCaptain : BaseCreature
         Wear(helm);
         Wear(new Cloak(Utility.RandomNondyedHue()));
         Wear(new Boots());
+
+        BandRules.ArmWithSilver(this);
     }
 
     private void Wear(Item item)

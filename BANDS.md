@@ -123,6 +123,17 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   the walkable tiles as a tree. Long walks follow the tree in hops of 8 tiles, stops the band can't
   reach are dropped, and the server log notes each band's map ("mapped its level: N tiles, M stops
   in reach"), or warns if the marker found almost no floor.
+- **The sweep.** Bands used to pick a random spawner on their level and walk there along the level
+  map's tree, so after a fight they often headed back the way they came, walked loops the long way
+  round, and never looked into empty side rooms. Now the mapped level is cut into 10-by-10 patches,
+  each with a goal: its spawner if it has one, else its farthest corner from the marker, so dead
+  ends and nooks count. The captain heads for the nearest patch not yet swept (any within 3 steps of
+  the nearest, at random), and a patch is swept once he comes within 5 tiles of its goal. Walks
+  follow the true shortest way across the map, every step taken while mapping having been kept.
+  He lingers at spawners and only glances into nooks. A goal he gives up on is left out of that
+  sweep. With every patch swept, a new sweep starts from where he stands.
+- **Silver.** Every band weapon is silver (double damage to undead): the undead halls were a slog.
+  The kit is impervious and never lootable, so the silver stays with the band.
 - **The cut-throat replaces the bard.** Bands kept winning every fight, ogre lords and cyclops
   included, and a bard's provocation (turning monsters on each other) looked to be why. A band's
   third member is now a cut-throat (`CompanionCutthroat`): a fencer in leathers with bandages and no

@@ -108,6 +108,21 @@ public static class BandRules
     public static bool IsBandMember(Mobile m) => m is BandCaptain or BaseCompanion { InBand: true };
 
     /// <summary>
+    /// Bands go armed against the dead: the weapon in hand is silver. Only a weapon actually worn,
+    /// never the fists every unarmed creature shares.
+    /// </summary>
+    public static void ArmWithSilver(Mobile m)
+    {
+        foreach (var item in m.Items)
+        {
+            if (item is BaseWeapon { Slayer: SlayerName.None } weapon)
+            {
+                weapon.Slayer = SlayerName.Silver;
+            }
+        }
+    }
+
+    /// <summary>
     /// Both in the same band: the captain, their companions, and anything those companions summoned.
     /// Bandmates never hurt each other, and a stray blow between them is never taken as an attack.
     /// </summary>
