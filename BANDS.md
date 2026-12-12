@@ -5,7 +5,7 @@ fight their own battles on each dungeon level, so a player walking in finds the 
 alive: steel and spell words ahead, banter, insults hurled at monsters, a band resting after a
 fight. They are **NPC-only**: nobody hires, commands or trades with them.
 
-Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous, Shame, Deceit, Wrong, Destard and Fire have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
+Status: **stages 1 and 2 built**, **stage 3 begun**: Despise, Covetous, Shame, Deceit, Wrong, Destard, Fire, Hythloth and Ice have a band on every level, placed with `[GenBands` (`[GenBands clear` removes every band). Town crier news is in.
 
 ## Built on the companion system
 
@@ -131,6 +131,15 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   and lizards, efreets, and a nest of liches and bone mages) 17.
 - Wrong is a Juka stronghold on this shard: packs of 5 to 9 Juka lords, mages and warriors, and
   golems. West halls 16, east halls 17.
+- Deceit 3 and 4 carry weapons of power too: the poison elemental packs still win more often than
+  not, and that is left as it is, a hard place.
+- Hythloth: four levels side by side, joined by teleporters, each with floors stacked at 0, 22 and
+  44. Level 1 (imps, hell hounds, gargoyles) 10; level 2 (gargoyles, daemons, gazers) 14; level 3
+  (daemons, a balron, gazers) 17 and level 4 (gargoyles, daemons, a balron) 18, both with weapons
+  of power. The elder gazer's nook off level 3 is left to players. First guesses.
+- Ice: the great cave (frost trolls, ice and snow elementals, ice serpents, arctic ogre lords, a
+  white wyrm) 16; the ratmen's lair, off it by teleporter (24 ratmen, archers and mages) 12. The
+  ice fiends' nook is left to players. First guesses.
 - A band patrols only spawners within 20 of its marker's height: Despise's levels overlap on the map.
 - Supplies are topped up only after a minute with no fight (`bands.restockCalm`), so a long fight or
   a run of them can drain potions, bandages and reagents.

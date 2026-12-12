@@ -59,7 +59,20 @@ public static class BandGenerator
         new("Destard, lower halls", new Point3D(5247, 956, -40), 23, 70, WeaponDamageLevel.Power),
 
         new("Fire, west halls", new Point3D(5689, 1387, 1), 16, 100),
-        new("Fire, east halls", new Point3D(5787, 1427, 17), 17, 110)
+        new("Fire, east halls", new Point3D(5787, 1427, 17), 17, 110),
+
+        // Hythloth's four levels lie side by side, joined by teleporters; within each, floors at 0, 22
+        // and 44 stack up. The elder gazer's nook off the third is left to players. Balrons and
+        // daemon packs on the lower two: weapons of power.
+        new("Hythloth level 1", new Point3D(5970, 80, 0), 10, 70),
+        new("Hythloth level 2", new Point3D(5954, 225, 22), 14, 85),
+        new("Hythloth level 3", new Point3D(6086, 178, 0), 17, 65, WeaponDamageLevel.Power),
+        new("Hythloth level 4", new Point3D(6081, 83, 21), 18, 55, WeaponDamageLevel.Power),
+
+        // Ice is one great cave, with the ratmen's lair off it by teleporter. The ice fiends'
+        // nook is left to players.
+        new("Ice, the great cave", new Point3D(5785, 161, -6), 16, 115),
+        new("Ice, the ratmen's lair", new Point3D(5831, 358, -1), 12, 40)
     ];
 
     public static void Configure()
