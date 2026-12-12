@@ -131,7 +131,8 @@ foe) and `BandSpeech.Scenes.cs` (conversations of two to four lines, said a few 
   and lizards, efreets, and a nest of liches and bone mages) 17.
 - Wrong is a Juka stronghold on this shard: packs of 5 to 9 Juka lords, mages and warriors, and
   golems. West halls 16, east halls 17.
-- Deceit 3 and 4 carry weapons of power too: the poison elemental packs still win more often than
+- Every band carries magic weapons, graded by its level (to 6 ruin, to 11 might, to 16 force,
+  above that power; each weapon rolls one grade either side). Deceit 3 and 4 carry weapons of power: the poison elemental packs still win more often than
   not, and that is left as it is, a hard place.
 - Hythloth: four levels side by side, joined by teleporters, each with floors stacked at 0, 22 and
   44. Level 1 (imps, hell hounds, gargoyles) 10; level 2 (gargoyles, daemons, gazers) 14; level 3

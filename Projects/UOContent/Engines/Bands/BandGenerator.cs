@@ -119,11 +119,24 @@ public static class BandGenerator
         {
             Level = spot.Level,
             PatrolRange = spot.PatrolRange,
-            WeaponGrade = spot.WeaponGrade
+            WeaponGrade = spot.WeaponGrade != WeaponDamageLevel.Regular ? spot.WeaponGrade : GradeFor(spot.Level)
         };
 
         band.MoveToWorld(StandingPlace(spot), Map.Trammel);
     }
+
+    /// <summary>
+    /// Every band carries magic weapons, better the deeper it goes: ruin for novices, power for the
+    /// veterans. Each weapon rolls a grade either side of this.
+    /// </summary>
+    private static WeaponDamageLevel GradeFor(int level) =>
+        level switch
+        {
+            <= 6  => WeaponDamageLevel.Ruin,
+            <= 11 => WeaponDamageLevel.Might,
+            <= 16 => WeaponDamageLevel.Force,
+            _     => WeaponDamageLevel.Power
+        };
 
     // How far a marker may be moved to find it somewhere to stand.
     private const int StandingSearch = 5;
