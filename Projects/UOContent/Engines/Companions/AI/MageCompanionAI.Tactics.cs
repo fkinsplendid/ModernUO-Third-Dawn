@@ -1,4 +1,5 @@
 using System;
+using Server.Engines.Bands;
 using Server.Mobiles;
 using Server.Spells;
 using Server.Spells.Eighth;
@@ -306,6 +307,52 @@ public sealed partial class MageCompanionAI
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Unmakes its own blade spirits or energy vortex once they've nothing left to fight, or have
+    /// turned on the party: left loose, they go for whoever is nearest.
+    /// </summary>
+    internal bool TryUnsummon() => TryUnsummon(onlyTurned: HasFoes());
+
+    private bool TryUnsummon(bool onlyTurned)
+    {
+        foreach (var m in Mobile.Map.GetMobilesInRange(Mobile.Location, SpellRange))
+        {
+            if (m is BaseCreature { Summoned: true, Deleted: false } summon && summon.SummonMaster == Mobile &&
+                summon is BladeSpirits or EnergyVortex && (!onlyTurned || IsTurned(summon)) && InSpellRange(summon))
+            {
+                return Affordable(new DispelSpell(Mobile)) is { } dispel && CastAt(dispel, summon);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Fighting one of the party, the employer or a party pet.</summary>
+    private bool IsTurned(BaseCreature summon) => summon.Combatant is { } foe && IsOnOurSide(foe);
+
+    private bool IsOnOurSide(Mobile m) => m != null && (m == Employer || Party.IsFriendly(m) || BandRules.AreBandmates(Mobile, m));
+
+    /// <summary>Anything threatening the party but our own summons and our own side.</summary>
+    private bool HasFoes()
+    {
+        for (var i = 0; i < Threats.Count; i++)
+        {
+            var threat = Threats[i];
+
+            if (threat is BaseCreature { Summoned: true } s && (s.SummonMaster == Mobile || IsOnOurSide(s.SummonMaster)))
+            {
+                continue;
+            }
+
+            if (!IsOnOurSide(threat))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private int CountSummons()

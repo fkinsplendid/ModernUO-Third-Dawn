@@ -2109,6 +2109,71 @@ public class CompanionTests : IDisposable
     // ---------- The mage's spellbook ----------
 
     [Fact]
+    public void Mage_DispelsItsOwnBladeSpirits_WhenNothingIsLeftToFight()
+    {
+        var employer = CreateEmployer();
+        var mage = HireMageInBritain(employer);
+        var spirits = new BladeSpirits();
+
+        try
+        {
+            mage.Skills.Magery.Base = 100.0;
+            mage.Mana = mage.ManaMax;
+            mage.Backpack.DropItem(new Garlic(10));
+            mage.Backpack.DropItem(new MandrakeRoot(10));
+            mage.Backpack.DropItem(new SulfurousAsh(10));
+
+            spirits.Summoned = true;
+            spirits.SummonMaster = mage;
+            spirits.MoveToWorld(new Point3D(mage.X + 3, mage.Y, mage.Z), mage.Map);
+
+            var ai = (MageCompanionAI)mage.AIObject;
+
+            Assert.True(ai.TryUnsummon());
+            Assert.IsType<Server.Spells.Sixth.DispelSpell>(mage.Spell);
+        }
+        finally
+        {
+            spirits.Delete();
+            mage.Delete();
+            employer.Delete();
+        }
+    }
+
+    [Fact]
+    public void Mage_LeavesOthersBladeSpirits_Alone()
+    {
+        var employer = CreateEmployer();
+        var mage = HireMageInBritain(employer);
+        var spirits = new BladeSpirits();
+
+        try
+        {
+            mage.Skills.Magery.Base = 100.0;
+            mage.Mana = mage.ManaMax;
+            mage.Backpack.DropItem(new Garlic(10));
+            mage.Backpack.DropItem(new MandrakeRoot(10));
+            mage.Backpack.DropItem(new SulfurousAsh(10));
+
+            // The employer's own: theirs to deal with.
+            spirits.Summoned = true;
+            spirits.SummonMaster = employer;
+            spirits.MoveToWorld(new Point3D(mage.X + 3, mage.Y, mage.Z), mage.Map);
+
+            var ai = (MageCompanionAI)mage.AIObject;
+
+            Assert.False(ai.TryUnsummon());
+            Assert.Null(mage.Spell);
+        }
+        finally
+        {
+            spirits.Delete();
+            mage.Delete();
+            employer.Delete();
+        }
+    }
+
+    [Fact]
     public void Mage_SpellbookGrowsWithMagery_AndNeverForgets()
     {
         var employer = CreateEmployer();

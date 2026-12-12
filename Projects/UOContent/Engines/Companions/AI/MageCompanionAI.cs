@@ -91,7 +91,7 @@ public sealed partial class MageCompanionAI : CompanionAI
             }
         }
 
-        return TryResurrect() || TryEscapeMelee() || TryCure() || TryHeal() || TryShield() ||
+        return TryResurrect() || TryEscapeMelee() || TryCure() || TryHeal() || TryUnsummon() || TryShield() ||
                Threats.Count == 0 && TryBless();
     }
 
