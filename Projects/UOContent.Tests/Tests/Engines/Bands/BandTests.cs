@@ -416,6 +416,63 @@ public class BandTests : IDisposable
     }
 
     [Fact]
+    public void Captain_CountsTheLosses_WithoutAnOutmatchedRead()
+    {
+        Run((band, captain) =>
+        {
+            var ai = Assert.IsType<BandCaptainAI>(captain.AIObject);
+            var warrior = band.Members[CompanionRole.Warrior];
+            var mage = band.Members[CompanionRole.Mage];
+
+            // Fresh band: not losing.
+            Assert.False(ai.IsLosing(band.Members));
+
+            // One down of three, the rest whole: fight on.
+            mage.Kill();
+            Assert.False(ai.IsLosing(band.Members));
+
+            // Two of three down: get out, the captain unhurt or not.
+            warrior.Kill();
+            Assert.True(ai.IsLosing(band.Members));
+        });
+    }
+
+    [Fact]
+    public void Captain_CountsPoisonAgainstTheBand()
+    {
+        // The test host skips startup, where the poison levels are registered.
+        if (Poison.Lethal == null)
+        {
+            PoisonImpl.Configure();
+        }
+
+        Run((band, captain) =>
+        {
+            var ai = Assert.IsType<BandCaptainAI>(captain.AIObject);
+
+            // Everyone at half: hurt, but not yet beaten.
+            captain.Hits = captain.HitsMax / 2;
+
+            foreach (var member in band.Members.Members)
+            {
+                member.Hits = member.HitsMax / 2;
+            }
+
+            Assert.False(ai.IsLosing(band.Members));
+
+            // The same wounds with lethal poison working: the fight is lost.
+            captain.Poison = Poison.Lethal;
+
+            foreach (var member in band.Members.Members)
+            {
+                member.Poison = Poison.Lethal;
+            }
+
+            Assert.True(ai.IsLosing(band.Members));
+        });
+    }
+
+    [Fact]
     public void BandKit_NeverWears()
     {
         Run((band, captain) =>

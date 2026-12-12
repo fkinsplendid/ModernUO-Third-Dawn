@@ -510,11 +510,12 @@ public partial class AdventurerBand : Item
 
     // When the band stepped out to recover; 0 while it's inside. Forgotten on a restart.
     private long _outsideSince;
+    private bool _outside;
     private BandExit _cameOutBy;
     private bool _patchedUp;
 
     /// <summary>Out through an exit, recovering before going back in.</summary>
-    public bool IsOutside => _outsideSince != 0;
+    public bool IsOutside => _outside;
 
     private void FindExits()
     {
@@ -672,6 +673,7 @@ public partial class AdventurerBand : Item
     internal void StepOut(BandExit exit)
     {
         _outsideSince = Core.TickCount;
+        _outside = true;
         _cameOutBy = exit;
         _patchedUp = false;
         MoveBand(exit.Outside, exit.Map);
@@ -701,7 +703,7 @@ public partial class AdventurerBand : Item
 
         if (now - _outsideSince >= (long)BandSystem.EscapeRest.TotalMilliseconds)
         {
-            _outsideSince = 0;
+            _outside = false;
             MoveBand(_cameOutBy.Inside, Map);
             _captain.Voice.OnBackIn();
         }

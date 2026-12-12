@@ -40,6 +40,10 @@ public sealed class BandCaptainAI : MeleeAI
     private const int OutmatchedMemoryMs = 3000;
     private const double RetreatHealth = 0.5;
     private const double LastStandHealth = 0.25;
+
+    // The band's hit points together, fallen counted as none, under this: the fight is lost.
+    private const double LosingBandHealth = 0.4;
+    private const double PoisonedHealthWeight = 0.5;
     private const int RetreatMs = 8000;
     private const int RegroupMs = 20000;
     private const int YieldPauseMs = 5000;
@@ -640,9 +644,56 @@ public sealed class BandCaptainAI : MeleeAI
 
         var party = Party;
 
-        return party != null && party.LastOutmatched != 0 &&
+        if (party == null)
+        {
+            return false;
+        }
+
+        // The captain's own count of the losses. The companions' read weighs hit points and blows,
+        // not poison, and the fallen read nothing: a pack of poison elementals can kill a band one
+        // by one without ever reading as too strong.
+        if (IsLosing(party))
+        {
+            return true;
+        }
+
+        return party.LastOutmatched != 0 &&
                Core.TickCount - party.LastOutmatched < OutmatchedMemoryMs &&
                (health < RetreatHealth || HasFallen(party));
+    }
+
+    /// <summary>
+    /// Half the band down, or the band as a whole badly hurt, a poisoned member counting as worse
+    /// off than his hit points say.
+    /// </summary>
+    internal bool IsLosing(CompanionParty party)
+    {
+        var members = 0;
+        var fallen = 0;
+        var hits = Mobile.Poisoned ? Mobile.Hits * PoisonedHealthWeight : Mobile.Hits;
+        double max = Mobile.HitsMax;
+
+        foreach (var member in party.Members)
+        {
+            if (!CompanionParty.IsInWorld(member))
+            {
+                continue;
+            }
+
+            members++;
+            max += member.HitsMax;
+
+            if (member.IsDeadPet)
+            {
+                fallen++;
+            }
+            else
+            {
+                hits += member.Poisoned ? member.Hits * PoisonedHealthWeight : member.Hits;
+            }
+        }
+
+        return (members > 0 && fallen * 2 >= members) || (max > 0 && hits / max < LosingBandHealth);
     }
 
     private static bool HasFallen(CompanionParty party)
