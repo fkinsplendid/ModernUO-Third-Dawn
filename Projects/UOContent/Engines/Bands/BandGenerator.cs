@@ -43,7 +43,8 @@ public static class BandGenerator
         // halfway down the ramp, so the band's map takes in both.
         new("Deceit level 1", new Point3D(5170, 536, -25), 6, 90),
         new("Deceit level 2", new Point3D(5318, 578, 0), 9, 50),
-        new("Deceit level 3", new Point3D(5196, 695, 0), 14, 55),
+        // Poison elemental packs: graded weapons, as in Destard.
+        new("Deceit level 3", new Point3D(5196, 695, 0), 14, 55, WeaponDamageLevel.Power),
         new("Deceit level 4", new Point3D(5320, 708, 0), 16, 55),
 
         // On this shard Wrong is a Juka stronghold: packs of Juka lords, mages and warriors, and golems.
